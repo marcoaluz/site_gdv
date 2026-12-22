@@ -1,0 +1,45 @@
+GDM Game Development Studio - site do estúdio
+=============================================
+Esta pasta é o site completo. Não precisa instalar nada nem compilar (HTML, CSS e JavaScript puros).
+
+- index.html            = página do estúdio: "SELECIONE O JOGO", diário de desenvolvimento, sobre, contato
+- caramelo/index.html   = página do jogo Caramelo e os Lendários (em desenvolvimento)
+- assets/               = imagens (webp), ícones, imagens de compartilhamento (og-*.jpg) e fontes
+- assets/fonts/         = fontes do kit do Chrome Dynasty (licença SIL OFL, arquivos -OFL.txt ao lado)
+- vercel.json           = configuração simples para a Vercel (endereços sem .html e cache das imagens)
+- _capturas/            = capturas de tela para revisão (NÃO vão para a internet nem para o Git)
+
+Para ver no seu computador
+--------------------------
+Dê dois cliques no index.html. Funciona direto do disco, sem internet (só o botão do Chrome Dynasty
+precisa de internet, porque leva ao site do jogo na internet).
+
+Como funciona a tela "SELECIONE O JOGO"
+---------------------------------------
+- Mouse: passe por cima de um jogo para ver o clima dele; clique para entrar.
+- Celular: toque num jogo para ver; toque de novo (ou no botão) para entrar.
+- Teclado: setas esquerda/direita escolhem, Enter entra. Tab também funciona.
+- Botão PT / EN no topo troca o idioma (o padrão é português). O idioma vai junto no link entre as páginas.
+- Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty) ou index.html?jogo=cl (Caramelo).
+
+Na internet: https://www.gamedevm.com/
+--------------------------------------
+- Projeto próprio na Vercel, ligado ao repositório GitHub marcoaluz/site_gdv, com "Root Directory" vazio (a raiz do repo é o site).
+  Cada envio (push) para o GitHub publica sozinho.
+- O site do jogo é a pasta chrome-dynasty/ (um projeto só na Vercel), em https://www.gamedevm.com/chrome-dynasty/ .
+- O jogo já instalado abre os termos, a privacidade e a exclusão de conta em
+  https://chrome-dynasty.vercel.app/legal/ . Por isso o endereço chrome-dynasty.vercel.app precisa estar em
+  Settings > Domains deste projeto. NÃO o remova.
+- /legal/... e /baixar/demo-pc também funcionam neste domínio (redirecionados no vercel.json).
+- Atenção: o plano grátis da Vercel é só para uso não comercial.
+
+Textos
+------
+Os textos em português estão direto no HTML. Os textos em inglês ficam no fim de cada arquivo, no bloco
+var EN = { ... }  (cada linha tem a mesma chave do atributo data-i18n do texto em português).
+O texto "Sobre o estúdio" (index.html, procure  about.p1 ) é um RASCUNHO para o Marco corrigir.
+
+Privacidade
+-----------
+Sem cookies, sem rastreamento, sem formulário, sem fonte ou script de outros sites. O único link externo é o
+do site do Chrome Dynasty e o e-mail de contato.

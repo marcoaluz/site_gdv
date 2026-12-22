@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "chrome-dynasty.vercel.app" }], "destination": "/chrome-dynasty/", "permanent": false },
+    { "source": "/baixar/demo-pc", "destination": "https://github.com/marcoaluz/Chrome_Dynasty/releases/latest/download/ChromeDynasty-Demo-Setup.exe", "permanent": false },
+    { "source": "/baixar/demo-pc/", "destination": "https://github.com/marcoaluz/Chrome_Dynasty/releases/latest/download/ChromeDynasty-Demo-Setup.exe", "permanent": false },
+    { "source": "/legal/:path*", "destination": "/chrome-dynasty/legal/:path*", "permanent": false }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
+    }
+  ]
+}
