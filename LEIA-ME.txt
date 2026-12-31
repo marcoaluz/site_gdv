@@ -4,8 +4,9 @@ Esta pasta é o site completo. Não precisa instalar nada nem compilar (HTML, CS
 
 - index.html            = página do estúdio: "SELECIONE O JOGO", diário de desenvolvimento, sobre, contato
 - caramelo/index.html   = página do jogo Caramelo e os Lendários (em desenvolvimento)
+- lumeeiro/index.html   = página do jogo Lumeeiro (em desenvolvimento, só para PC)
 - assets/               = imagens (webp), ícones, imagens de compartilhamento (og-*.jpg) e fontes
-- assets/fonts/         = fontes do kit do Chrome Dynasty (licença SIL OFL, arquivos -OFL.txt ao lado)
+- assets/fonts/         = fontes do kit do Chrome Dynasty e do Lumeeiro (Young Serif e Figtree) (licença SIL OFL, arquivos -OFL.txt ao lado)
 - vercel.json           = configuração simples para a Vercel (endereços sem .html e cache das imagens)
 - _capturas/            = capturas de tela para revisão (NÃO vão para a internet nem para o Git)
 
@@ -20,7 +21,18 @@ Como funciona a tela "SELECIONE O JOGO"
 - Celular: toque num jogo para ver; toque de novo (ou no botão) para entrar.
 - Teclado: setas esquerda/direita escolhem, Enter entra. Tab também funciona.
 - Botão PT / EN no topo troca o idioma (o padrão é português). O idioma vai junto no link entre as páginas.
-- Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty) ou index.html?jogo=cl (Caramelo).
+- Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty) index.html?jogo=cl (Caramelo)
+  ou index.html?jogo=lm (Lumeeiro).
+
+Página do Lumeeiro: onde colar o link da Steam
+----------------------------------------------
+Abra lumeeiro/index.html e procure  LINKS = {  (perto do fim, logo depois de <script>). Cole o endereço da página
+da Steam entre as aspas de  steam: ""  e salve. É o único lugar: todos os botões da página mudam sozinhos de
+"Em breve na Steam" (não clicável) para "Adicionar à lista de desejos".
+- As imagens do jogo começam com lm- (na pasta assets). O trailer é assets/lm-trailer.mp4 e só baixa quando
+  a pessoa aperta o botão.
+- A demonstração "Apague a lanterna" é feita só com a foto do Urutau e um pouco de código, no mesmo arquivo.
+- NÃO mostrar nem contar na página: a última transformação do besouro e o final da história. É surpresa do jogo.
 
 Na internet: https://www.gamedevm.com/
 --------------------------------------
@@ -41,5 +53,5 @@ O texto "Sobre o estúdio" (index.html, procure  about.p1 ) é um RASCUNHO para 
 
 Privacidade
 -----------
-Sem cookies, sem rastreamento, sem formulário, sem fonte ou script de outros sites. O único link externo é o
-do site do Chrome Dynasty e o e-mail de contato.
+Sem cookies, sem rastreamento, sem formulário, sem fonte ou script de outros sites. Os únicos links para fora são o
+do site do Chrome Dynasty, o e-mail de contato e, quando existir, o da página do Lumeeiro na Steam.

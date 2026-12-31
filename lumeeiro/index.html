@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumeeiro · GDM Game Development Studio</title>
+<meta name="description" content="Lumeeiro: aventura de ação no ar, para PC. Você é um besouro pequeno com uma lanterna viva no corpo, atrás de quem apagou a mata inteira. Em desenvolvimento pelo estúdio GDM, em breve na Steam.">
+<meta name="theme-color" content="#07110f">
+<!-- A prévia em redes sociais precisa do endereço completo do site. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GDM Game Development Studio">
+<meta property="og:title" content="Lumeeiro">
+<meta property="og:description" content="Toda luz precisa de quem carregue. Aventura de ação no ar, em desenvolvimento para PC.">
+<meta property="og:url" content="https://www.gamedevm.com/lumeeiro/">
+<meta property="og:image" content="https://www.gamedevm.com/assets/og-lumeeiro.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O besouro de lanterna acesa diante da Mariposa Imperatriz, com o nome Lumeeiro">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/lm-icon-180.png">
+<link rel="apple-touch-icon" href="../assets/lm-icon-180.png">
+<style>
+@font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url("../assets/fonts/YoungSerif-Regular.ttf") format("truetype")}
+@font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url("../assets/fonts/Figtree-Medium.ttf") format("truetype")}
+@font-face{font-family:"Figtree";font-weight:700;font-display:swap;src:url("../assets/fonts/Figtree-Bold.ttf") format("truetype")}
+/* Clima do jogo: noite com uma única luz quente. Brasa só para perigo. */
+:root{
+  color-scheme:dark;
+  --night:#07110f; --night-2:#0b1916; --moss:#10231e; --line:#1f3a32; --text:#f2e8d0; --mute:#b3b8a2;
+  --amber:#ffb347; --amber-lt:#ffd890; --green:#2fa57c; --ember:#e0452f;
+  --f-title:"Young Serif",Georgia,"Times New Roman",serif;
+  --f-text:"Figtree","Segoe UI",Roboto,system-ui,sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--night)}
+body{margin:0;background:var(--night);color:var(--text);font:500 17px/1.6 var(--f-text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%;height:auto}
+a{color:var(--amber)}
+button{font:inherit;color:inherit}
+p{margin:0}
+:focus-visible{outline:3px solid var(--amber-lt);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-80px;z-index:200;background:var(--text);color:var(--night);padding:10px 14px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:var(--gut)}
+
+/* topo */
+.top{position:sticky;top:0;z-index:50;background:rgba(7,17,15,.92);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.back{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:700;min-height:44px;padding-right:6px}
+.back img{width:64px}
+.back span{font-size:.92rem}
+.back:hover span{color:var(--amber)}
+.lang{display:flex;flex:none;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{border:0;background:transparent;min-width:46px;min-height:44px;font-weight:700;color:var(--mute);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--text);color:var(--night)}
+.lang button:focus-visible{outline-offset:-4px}
+
+/* abertura */
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(calc(100svh - 60px),860px);display:flex;align-items:flex-end;padding-block:120px clamp(40px,7vw,84px)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 40%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--night) 2%,rgba(7,17,15,.82) 34%,rgba(7,17,15,.12) 74%)}
+.hero .wrap{width:100%}
+.hero-copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:640px}
+.badge{font-weight:700;font-size:.92rem;color:var(--amber-lt);text-shadow:0 1px 8px var(--night)}
+.hero h1{margin:0 0 0 -6px;line-height:0}
+.hero h1 img{width:min(560px,100%)}
+.motto{font:400 clamp(1.35rem,3.2vw,2rem)/1.25 var(--f-title);color:var(--amber-lt)}
+.hero .lead{max-width:50ch;font-size:clamp(1.02rem,1.6vw,1.15rem)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 22px;border-radius:10px;border:2px solid var(--amber);background:var(--amber);color:#1d1204;font-weight:700;font-size:1.03rem;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .2s,border-color .2s}
+.btn:hover{background:var(--amber-lt);border-color:var(--amber-lt)}
+.btn svg{width:16px;height:16px;fill:currentColor;flex:none}
+.btn.steam.soon{background:rgba(7,17,15,.7);border:2px dashed #6f7d6d;color:var(--text);cursor:default}
+
+/* seções */
+section{padding-block:clamp(56px,8vw,100px)}
+.band{background:var(--night-2)}
+h2{margin:0 0 12px;font:400 clamp(1.9rem,4.8vw,3.1rem)/1.1 var(--f-title);color:var(--text);text-wrap:balance}
+h3{margin:0;font:400 1.35rem/1.2 var(--f-title);color:var(--text)}
+.intro{max-width:62ch;color:var(--mute);font-size:1.08rem;margin-bottom:clamp(26px,4vw,42px)}
+.sub{margin:clamp(44px,6vw,68px) 0 20px;font-size:clamp(1.5rem,3vw,2rem)}
+
+/* trailer */
+.trailer{padding-block:clamp(28px,4vw,48px) clamp(56px,8vw,100px)}
+.tv{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#000;box-shadow:0 0 90px rgba(255,179,71,.14)}
+.tv video{width:100%;height:100%;object-fit:contain;background:#000}
+.tv-play{position:absolute;inset:0;width:100%;display:grid;place-items:center;border:0;padding:0;background:rgba(7,17,15,.25);cursor:pointer;border-radius:14px}
+.tv-play:focus-visible{outline-offset:-6px}
+.tv-play span{display:grid;place-items:center;width:clamp(68px,11vw,104px);aspect-ratio:1;border-radius:50%;background:var(--amber);box-shadow:0 0 50px 12px rgba(255,179,71,.45);transition:transform .25s var(--ease)}
+.tv-play:hover span{transform:scale(1.07)}
+.tv-play svg{width:38%;margin-left:8%;fill:#1d1204}
+.on .tv-play{display:none}
+.cap{margin-top:12px;font-size:.95rem;color:var(--mute)}
+
+/* como se joga */
+.play{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(26px,4vw,56px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:26px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.steps li::before{content:counter(s);font:400 2.3rem/1 var(--f-title);color:var(--amber)}
+.steps p{margin-top:6px;color:var(--mute)}
+.demo h3{margin-bottom:12px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px 14px 0 0;background:#0a1512}
+.scene>.owl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+/* o olhar: um facho que gira em volta dos olhos */
+.gaze{position:absolute;left:62%;top:30%;width:120%;height:46%;transform-origin:0 50%;transform:translateY(-50%) rotate(var(--a,20deg));background:linear-gradient(90deg,rgba(255,216,144,.5),rgba(255,179,71,.16) 60%,transparent);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%);pointer-events:none}
+.scene.seen .gaze{background:linear-gradient(90deg,rgba(255,120,90,.65),rgba(224,69,47,.32) 60%,transparent)}
+.bug{position:absolute;left:84%;top:76%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.bug::before{content:"";position:absolute;inset:-75%;border-radius:50%;background:radial-gradient(circle,rgba(255,216,144,.8),rgba(255,179,71,.28) 32%,transparent 66%);opacity:0;transition:opacity .25s}
+.bug svg{position:relative;width:100%;height:100%;overflow:visible}
+.bug .lamp{fill:#3b4a35;transition:fill .25s}
+.lit .bug::before{opacity:1}
+.lit .bug .lamp{fill:#ffe9ae}
+.verdict{position:absolute;left:16px;top:14px;padding:8px 14px;border-radius:8px;background:rgba(7,17,15,.88);font:400 clamp(1.05rem,2.6vw,1.5rem)/1.2 var(--f-title);opacity:0;transition:opacity .2s}
+.verdict.show{opacity:1}
+.verdict.bad{background:var(--ember);color:#fff}
+.verdict.good{color:#8fe0bf}
+.panel{display:flex;align-items:center;gap:16px;padding:16px;border-radius:0 0 14px 14px;background:var(--moss)}
+.lamp-btn{flex:none;min-width:230px;min-height:64px;font-size:1.12rem}
+.lamp-btn[aria-pressed="false"]{background:transparent;color:var(--text);border-color:#6f7d6d}
+.panel p{font-size:.95rem;color:var(--mute)}
+kbd{display:inline-block;min-width:26px;padding:2px 7px;border:1px solid #58695a;border-bottom-width:3px;border-radius:5px;font:700 .85em/1.3 var(--f-text);text-align:center;color:var(--text)}
+
+/* terras: cada uma ocupa a largura que a foto pede */
+.lands{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.land{position:relative;margin:0;grid-column:span 2;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:var(--moss)}
+.land:nth-child(1),.land:nth-child(6){grid-column:span 4;aspect-ratio:auto}
+.land:nth-child(3),.land:nth-child(4){grid-column:span 3;aspect-ratio:2/1}
+.land img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.land figcaption{position:absolute;inset:auto 0 0;padding:64px 16px 14px;background:linear-gradient(0deg,rgba(7,17,15,.94),rgba(7,17,15,.72) 55%,transparent);font-size:.96rem;line-height:1.4}
+.land b{display:block;font:400 1.4rem/1.2 var(--f-title);color:var(--amber-lt)}
+
+/* chefes */
+.bosses{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:26px 16px}
+.bosses li{grid-column:span 3;min-width:0}
+.bosses img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.bosses h3{margin:12px 0 4px}
+.bosses p{font-size:.97rem;line-height:1.45;color:var(--mute)}
+
+/* besouros e golpes */
+.styles,.moves{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.styles li{min-width:0}
+.styles img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.styles h3{margin:12px 0 4px;color:var(--amber-lt)}
+.styles p,.moves p{font-size:.97rem;line-height:1.45;color:var(--mute)}
+.moves{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}
+.moves li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center;min-width:0}
+.moves img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:12px}
+.moves h3{margin-bottom:6px;color:var(--amber-lt)}
+.after{margin-top:22px;color:var(--mute);max-width:66ch}
+
+/* telas */
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}
+.shots figure{margin:0;min-width:0}
+.shots img{width:100%;border-radius:12px;border:1px solid var(--line)}
+.shots figcaption{margin-top:10px;font-size:.95rem;color:var(--mute)}
+.facts{margin:clamp(26px,4vw,40px) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;font-size:.97rem;color:var(--mute)}
+.facts b{display:block;color:var(--text)}
+.en-note{margin-top:22px;padding:14px 16px;border-radius:10px;background:var(--moss);color:var(--text)}
+
+/* em que pé está */
+.lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{padding:22px;border-radius:14px;background:var(--moss)}
+.box ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.box li{position:relative;padding-left:28px;color:var(--mute)}
+.box li::before{position:absolute;left:0;top:0;font-weight:700}
+.ok li::before{content:"✓";color:#5fd0a5}
+.todo li::before{content:"…";color:var(--amber)}
+.timeline{margin:26px 0 0;list-style:none;padding:0;display:flex;flex-direction:column;gap:12px}
+.timeline li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;color:var(--mute)}
+.timeline time{font-weight:700;color:var(--amber);font-variant-numeric:tabular-nums}
+.honest{margin-top:26px;max-width:62ch;font:400 clamp(1.15rem,2.2vw,1.4rem)/1.45 var(--f-title)}
+.last{margin-top:24px}
+
+footer{background:#040b09;border-top:1px solid var(--line);color:var(--mute);padding-block:32px 44px;font-size:.93rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+footer img{width:96px}
+footer a{color:var(--text)}
+footer .ai{flex:1 1 340px;max-width:60ch}
+
+@media (max-width:900px){
+  .play{grid-template-columns:minmax(0,1fr)}
+  .lands{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lands .land{grid-column:auto;aspect-ratio:4/3}
+  .bosses li{grid-column:span 6}
+  .styles{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px}
+  .moves{grid-template-columns:minmax(0,1fr)}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero{padding-top:230px}
+  .cta,.cta .btn{width:100%}
+  .lands{grid-template-columns:minmax(0,1fr)}
+  .lands .land{aspect-ratio:16/11}
+  .moves li{grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:14px}
+  .bosses{gap:22px 12px}
+  .bosses h3,.styles h3,.moves h3{font-size:1.18rem}
+  .shots,.lists{grid-template-columns:minmax(0,1fr)}
+  .panel{flex-direction:column;align-items:stretch}
+  .lamp-btn{width:100%}
+  .timeline li{grid-template-columns:minmax(0,1fr);gap:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="../index.html?jogo=lm" data-back><img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM"><span data-i18n="back">◂ Voltar ao estúdio</span></a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="pt" aria-pressed="true" lang="pt-BR">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero" aria-labelledby="titulo">
+  <img src="../assets/lm-capa-960.webp" srcset="../assets/lm-capa-960.webp 960w, ../assets/lm-capa-1600.webp 1600w" sizes="(max-width:560px) 230vw, 100vw" width="1600" height="900" alt="" fetchpriority="high">
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="badge" data-i18n="badge">Em desenvolvimento · só para PC</p>
+      <h1 id="titulo"><img src="../assets/lm-logo-720.webp" width="720" height="200" alt="Lumeeiro"></h1>
+      <p class="motto" data-i18n="motto">Toda luz precisa de quem carregue.</p>
+      <p class="lead" data-i18n="lead">Uma aventura de ação no ar. Você é um besouro pequeno, o último da sua colônia, com uma lanterna viva no corpo, atrás de quem apagou a mata inteira.</p>
+      <div class="cta">
+        <button class="btn" type="button" data-trailer><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l9 6-9 6z"/></svg><span data-i18n="cta1">Ver o trailer</span></button>
+        <a class="btn steam soon" data-steam aria-disabled="true">Em breve na Steam</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trailer" aria-labelledby="tr-t">
+  <div class="wrap">
+    <h2 id="tr-t">Trailer</h2>
+    <div class="tv" id="trailer">
+      <video id="trailerVid" playsinline preload="none" poster="../assets/lm-trailer-poster.webp" width="1920" height="1080"></video>
+      <button class="tv-play" type="button" id="tvPlay" aria-label="Assistir ao trailer (com som)" data-i18n-aria="tr.play"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg></span></button>
+    </div>
+    <p class="cap" data-i18n="tr.cap">1 min 26 s, com som. Voz em inglês e legenda em português.</p>
+  </div>
+</section>
+
+<section class="band" id="como" aria-labelledby="como-t">
+  <div class="wrap">
+    <h2 id="como-t" data-i18n="how.h">A luz é a sua arma. E é o que denuncia você.</h2>
+    <p class="intro" data-i18n="how.intro">Ela também é a sua energia. Às vezes o certo é apagar a lanterna e passar no escuro.</p>
+    <div class="play">
+      <ol class="steps">
+        <li><div><h3 data-i18n="s1.h">Voe e acenda</h3><p data-i18n="s1.p">Cada terra se apagou. Você voa por ela atrás de luz e enfrenta quem quer o escuro.</p></div></li>
+        <li><div><h3 data-i18n="s2.h">Leia o chefe</h3><p data-i18n="s2.p">O jogo é difícil e justo: todo chefe avisa antes de bater. Veja o aviso, desvie e responda.</p></div></li>
+        <li><div><h3 data-i18n="s3.h">Saiba a hora de apagar</h3><p data-i18n="s3.p">Há quem cace pela luz. Com a lanterna apagada, o olhar passa direto.</p></div></li>
+      </ol>
+      <div class="demo" role="group" aria-labelledby="demo-t">
+        <h3 id="demo-t" data-i18n="demo.h">Apague a lanterna</h3>
+        <div class="scene lit" id="scene">
+          <img class="owl" src="../assets/lm-olhar-1200.webp" width="1200" height="675" alt="O Urutau, de olhos enormes e amarelos, vigia a mata escura" data-i18n-alt="demo.alt" loading="lazy">
+          <div class="gaze" id="gaze" aria-hidden="true"></div>
+          <div class="bug" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6l9 15-9 13-9-13z" fill="#1d5c47"/><path d="M47 28v44H22L18 46z" fill="#1f7a5a"/><path d="M53 28v44h25l4-26z" fill="#1f7a5a"/><ellipse class="lamp" cx="50" cy="77" rx="14" ry="19"/></svg></div>
+          <p class="verdict" id="verdict" role="status"></p>
+        </div>
+        <div class="panel">
+          <button type="button" class="btn lamp-btn" id="lampBtn" aria-pressed="true">Apagar a lanterna</button>
+          <p data-i18n="demo.note">O olhar do Urutau varre a cena. Clique, toque ou use <kbd>Q</kbd> ou espaço com o botão em foco. É uma demonstração feita para o site.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="t-t">
+  <div class="wrap">
+    <h2 id="t-t" data-i18n="t.h">Seis terras no escuro</h2>
+    <p class="intro" data-i18n="t.intro">O Breu, o Escorpião-Rei, apagou a mata. O caminho até ele passa por todas elas.</p>
+    <div class="lands">
+      <figure class="land"><img src="../assets/lm-terra-mata.webp" width="960" height="540" alt="" loading="lazy"><figcaption><b data-i18n="t1.n">A Mata</b><span data-i18n="t1.p">Troncos, samambaias e cogumelos na neblina. É aqui que a viagem começa.</span></figcaption></figure>
+      <figure class="land"><img src="../assets/lm-terra-brejo.webp" width="960" height="540" alt="" loading="lazy"><figcaption><b data-i18n="t2.n">O Brejo</b><span data-i18n="t2.p">Água parada, taboas e folhas largas.</span></figcaption></figure>
+      <figure class="land"><img src="../assets/lm-terra-campo.webp" width="960" height="540" alt="" loading="lazy"><figcaption><b data-i18n="t3.n">O Campo de Sol</b><span data-i18n="t3.p">Capim alto, flores e céu aberto.</span></figcaption></figure>
+      <figure class="land"><img src="../assets/lm-terra-gruta.webp" width="960" height="540" alt="" loading="lazy"><figcaption><b data-i18n="t4.n">A Gruta das Teias</b><span data-i18n="t4.p">Pedra azul e fios por todo lado.</span></figcaption></figure>
+      <figure class="land"><img src="../assets/lm-terra-copa.webp" width="960" height="540" alt="" loading="lazy"><figcaption><b data-i18n="t5.n">A Copa</b><span data-i18n="t5.p">Galhos acima das nuvens.</span></figcaption></figure>
+      <figure class="land"><img src="../assets/lm-terra-cerne.webp" width="960" height="540" alt="" loading="lazy" style="object-position:50% 40%"><figcaption><b data-i18n="t6.n">O Cerne</b><span data-i18n="t6.p">Onde o Breu espera.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="c-t">
+  <div class="wrap">
+    <h2 id="c-t" data-i18n="c.h">Oito vigias</h2>
+    <p class="intro" data-i18n="c.intro">Oito chefes entre você e a luz de volta, e mais dez tipos de inimigo pelo caminho.</p>
+    <ul class="bosses">
+      <li><img src="../assets/lm-chefe-louva.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c1.n">Louva-a-Deus</h3><p data-i18n="c1.p">Abre as asas para parecer maior do que é.</p></li>
+      <li><img src="../assets/lm-chefe-lacraia.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c2.n">Lacraia do Tronco Oco</h3><p data-i18n="c2.p">Vira uma roda e rola atrás de você.</p></li>
+      <li><img src="../assets/lm-chefe-urutau.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c3.n">Urutau</h3><p data-i18n="c3.p">Procura a sua luz no escuro.</p></li>
+      <li><img src="../assets/lm-chefe-sapo.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c4.n">Sapo-Boi</h3><p data-i18n="c4.p">O dono do Brejo, de papo cheio.</p></li>
+      <li><img src="../assets/lm-chefe-teiu.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c5.n">Teiú</h3><p data-i18n="c5.p">Boca aberta no meio do capim.</p></li>
+      <li><img src="../assets/lm-chefe-tecela.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c6.n">Tecelã</h3><p data-i18n="c6.p">A Gruta das Teias é a casa dela.</p></li>
+      <li><img src="../assets/lm-chefe-mariposa.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c7.n">Mariposa Imperatriz</h3><p data-i18n="c7.p">Os olhos das asas também encaram você.</p></li>
+      <li><img src="../assets/lm-chefe-breu.webp" width="640" height="480" alt="" loading="lazy"><h3 data-i18n="c8.n">Breu</h3><p data-i18n="c8.p">O Escorpião-Rei. Foi ele quem apagou tudo.</p></li>
+    </ul>
+    <p class="after" data-i18n="c.note">Prefere não ver lacraia nem aranha? O modo “Menos aflição” troca as duas por formas mais suaves.</p>
+  </div>
+</section>
+
+<section aria-labelledby="b-t">
+  <div class="wrap">
+    <h2 id="b-t" data-i18n="b.h">Quatro besouros, quatro golpes</h2>
+    <p class="intro" data-i18n="b.intro">O mesmo herói pode crescer de quatro jeitos. Cada um muda a carapaça, o chifre e o modo de lutar.</p>
+    <ul class="styles">
+      <li><img src="../assets/lm-besouro-ariete.webp" width="720" height="540" alt="Besouro de carapaça vermelha e chifre em forma de pinça" data-i18n-alt="b1.alt" loading="lazy"><h3>Aríete</h3><p data-i18n="b1.p">Luta colado, emendando uma chifrada na outra.</p></li>
+      <li><img src="../assets/lm-besouro-muralha.webp" width="720" height="540" alt="Besouro de carapaça grossa e esverdeada, como pedra" data-i18n-alt="b2.alt" loading="lazy"><h3>Muralha</h3><p data-i18n="b2.p">Aguenta a pancada e devolve.</p></li>
+      <li><img src="../assets/lm-besouro-vendaval.webp" width="720" height="540" alt="Besouro azul de chifre longo e fino, com asas abertas" data-i18n-alt="b3.alt" loading="lazy"><h3>Vendaval</h3><p data-i18n="b3.p">Nunca para. Quanto mais rápido voa, mais corta.</p></li>
+      <li><img src="../assets/lm-besouro-farol.webp" width="720" height="540" alt="Besouro dourado com uma lanterna pendurada na ponta do chifre" data-i18n-alt="b4.alt" loading="lazy"><h3>Farol</h3><p data-i18n="b4.p">Ataca de longe, com calma.</p></li>
+    </ul>
+    <h3 class="sub" data-i18n="g.h">Golpes especiais</h3>
+    <ul class="moves">
+      <li><img src="../assets/lm-golpe-raio.webp" width="720" height="480" alt="" loading="lazy"><div><h3 data-i18n="g1.n">Raio de Sol</h3><p data-i18n="g1.p">Um feixe que atravessa tudo.</p></div></li>
+      <li><img src="../assets/lm-golpe-abalo.webp" width="720" height="480" alt="" loading="lazy"><div><h3 data-i18n="g2.n">Abalo</h3><p data-i18n="g2.p">Uma onda de espinhos que atordoa quem está perto.</p></div></li>
+      <li><img src="../assets/lm-golpe-trovao.webp" width="720" height="480" alt="" loading="lazy"><div><h3 data-i18n="g3.n">Trovão</h3><p data-i18n="g3.p">Um raio que salta de inimigo em inimigo.</p></div></li>
+      <li><img src="../assets/lm-golpe-enxame.webp" width="720" height="480" alt="" loading="lazy"><div><h3 data-i18n="g4.n">Enxame</h3><p data-i18n="g4.p">Vaga-lumes de luz que perseguem o alvo.</p></div></li>
+    </ul>
+    <p class="after" data-i18n="g.note">Cada golpe tem ainda dois caminhos para evoluir: são doze formas ao todo.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="j-t">
+  <div class="wrap">
+    <h2 id="j-t" data-i18n="j.h">Telas do jogo</h2>
+    <p class="intro" data-i18n="j.intro">Capturas de verdade, sem montagem. O jogo ainda está mudando.</p>
+    <div class="shots">
+      <figure><img src="../assets/lm-jogo-luta.webp" width="1280" height="720" alt="Luta na Mata: o besouro no centro, a Lacraia por perto e a barra de vida dela no alto" data-i18n-alt="j1.alt" loading="lazy"><figcaption data-i18n="j1.cap">A Lacraia vem rolando. A dica diz o que fazer.</figcaption></figure>
+      <figure><img src="../assets/lm-jogo-guarda.webp" width="1280" height="720" alt="A mesma luta com o aviso Guarda aberta sob a barra de vida da Lacraia" data-i18n-alt="j2.alt" loading="lazy"><figcaption data-i18n="j2.cap">Guarda aberta: é a hora de responder.</figcaption></figure>
+      <figure><img src="../assets/lm-tela-evolucao.webp" width="1280" height="720" alt="Tela de evolução com os ramos Chifre, Casca, Asas e Lanterna" data-i18n-alt="j3.alt" loading="lazy"><figcaption data-i18n="j3.cap">O âmbar vira casca: quatro ramos para crescer.</figcaption></figure>
+      <figure><img src="../assets/lm-tela-golpes.webp" width="1280" height="720" alt="Árvore de golpes especiais, com quatro golpes e dois caminhos para cada um" data-i18n-alt="j4.alt" loading="lazy"><figcaption data-i18n="j4.cap">A árvore dos golpes especiais.</figcaption></figure>
+    </div>
+    <ul class="facts">
+      <li><b data-i18n="q1.b">Três dificuldades</b><span data-i18n="q1">Da mais leve à mais dura.</span></li>
+      <li><b data-i18n="q2.b">Teclado, mouse ou controle</b><span data-i18n="q2">E dá para trocar as teclas.</span></li>
+      <li><b data-i18n="q3.b">Voz em inglês</b><span data-i18n="q3">Textos e legendas em português.</span></li>
+      <li><b data-i18n="q4.b">Só para PC (Windows)</b><span data-i18n="q4">Não sai para celular.</span></li>
+    </ul>
+    <p class="en-note" id="enNote" hidden>Playing in English? The voices are in English, but for now all in-game text and subtitles are in Portuguese only.</p>
+  </div>
+</section>
+
+<section id="agora" aria-labelledby="now-t">
+  <div class="wrap">
+    <h2 id="now-t" data-i18n="now.h">Em que pé está</h2>
+    <p class="intro" data-i18n="now.intro">As partes principais estão prontas. Agora é revisar e acertar.</p>
+    <div class="lists">
+      <div class="box ok"><h3 data-i18n="now.okh">Pronto</h3><ul>
+        <li data-i18n="now.ok1">As seis terras</li>
+        <li data-i18n="now.ok2">Os oito chefes</li>
+        <li data-i18n="now.ok3">Os quatro besouros</li>
+        <li data-i18n="now.ok4">A narração</li>
+        <li data-i18n="now.ok5">Controle e salvamento</li>
+      </ul></div>
+      <div class="box todo"><h3 data-i18n="now.todoh">Em andamento</h3><ul>
+        <li data-i18n="now.td1">Revisão de cenário</li>
+        <li data-i18n="now.td2">Revisão das árvores de evolução</li>
+        <li data-i18n="now.td3">Equilíbrio das lutas</li>
+      </ul></div>
+    </div>
+    <ol class="timeline" aria-label="Marcos" data-i18n-aria="log">
+      <li><time datetime="2026-12-28">28/12/2026</time><span data-i18n="tl.1">Narração completa e suporte a controle.</span></li>
+      <li><time datetime="2026-12-29">29/12/2026</time><span data-i18n="tl.2">Golpes especiais, quatro besouros e troca de teclas.</span></li>
+      <li><time datetime="2026-12-30">30/12/2026</time><span data-i18n="tl.3">Golpes novos dos chefes e dificuldade que sobe até o Breu.</span></li>
+    </ol>
+    <p class="honest" data-i18n="now.honest">Ainda não há data de lançamento nem preço. Quando a página da Steam abrir, o botão daqui passa a funcionar.</p>
+    <p class="last"><a class="btn steam soon" data-steam aria-disabled="true">Em breve na Steam</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../index.html?jogo=lm" data-back><img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM Game Development Studio, voltar ao início" data-i18n-alt="foot.alt" loading="lazy"></a>
+    <p class="ai" data-i18n="foot.ai">As vozes, os modelos e o código do Lumeeiro são feitos com ferramentas de inteligência artificial. A direção, as escolhas e os testes são meus.</p>
+    <p><span data-i18n="foot.c">Contato:</span> <a href="mailto:gamedevm.ltda@gmail.com">gamedevm.ltda@gmail.com</a></p>
+    <p data-i18n="foot.p">© 2026 GDM Game Development Studio. Sem cookies e sem rastreamento.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* ===== LINK DA STEAM: cole o endereço entre as aspas. Vazio = todos os botões mostram "Em breve na Steam". Veja o LEIA-ME.txt ===== */
+  var LINKS = {
+    steam: ""   // exemplo: https://store.steampowered.com/app/NUMERO/Lumeeiro/
+  };
+  var EN = {
+    "skip":"Skip to content","back":"◂ Back to the studio","badge":"In development · PC only",
+    "motto":"Every light needs someone to carry it.",
+    "lead":"An action adventure in the air. You are a small beetle, the last of your colony, with a living lantern in your body, going after the one who put out the whole forest.",
+    "cta1":"Watch the trailer","tr.play":"Watch the trailer (with sound)","tr.cap":"1 min 26 s, with sound. English voices, Portuguese subtitles.",
+    "how.h":"Light is your weapon. It is also what gives you away.",
+    "how.intro":"It is your energy too. Sometimes the right move is to put the lantern out and slip by in the dark.",
+    "s1.h":"Fly and light up","s1.p":"Every land has gone dark. You fly through it looking for light and face those who want the darkness.",
+    "s2.h":"Read the boss","s2.p":"The game is hard and fair: every boss warns before striking. Spot the warning, dodge and answer.",
+    "s3.h":"Know when to go dark","s3.p":"Some hunt by light. With your lantern out, their gaze passes right over you.",
+    "demo.h":"Put out the lantern","demo.alt":"The Potoo, with huge yellow eyes, watches the dark forest",
+    "demo.note":"The Potoo's gaze sweeps the scene. Click, tap, or press <kbd>Q</kbd> or space with the button focused. This demo was made for the website.",
+    "t.h":"Six lands in the dark","t.intro":"Breu, the Scorpion King, put out the forest. The way to him runs through all of them.",
+    "t1.n":"The Forest","t1.p":"Trunks, ferns and mushrooms in the mist. This is where the journey begins.",
+    "t2.n":"The Marsh","t2.p":"Still water, cattails and broad leaves.",
+    "t3.n":"The Sun Field","t3.p":"Tall grass, flowers and open sky.",
+    "t4.n":"The Web Cave","t4.p":"Blue rock, and threads everywhere.",
+    "t5.n":"The Canopy","t5.p":"Branches above the clouds.",
+    "t6.n":"The Heartwood","t6.p":"Where Breu is waiting.",
+    "c.h":"Eight watchers","c.intro":"Eight bosses stand between you and the light, plus ten kinds of enemy along the way.",
+    "c1.n":"Praying Mantis","c1.p":"Spreads its wings to look bigger than it is.",
+    "c2.n":"Hollow Log Centipede","c2.p":"Curls into a wheel and rolls after you.",
+    "c3.n":"Potoo","c3.p":"Searches for your light in the dark.",
+    "c4.n":"Bullfrog","c4.p":"Lord of the Marsh, with a full throat.",
+    "c5.n":"Tegu Lizard","c5.p":"An open mouth in the middle of the grass.",
+    "c6.n":"The Weaver","c6.p":"The Web Cave is her home.",
+    "c7.n":"Empress Moth","c7.p":"The eyes on her wings stare at you too.",
+    "c8.n":"Breu","c8.p":"The Scorpion King. He is the one who put everything out.",
+    "c.note":"Rather not see centipedes or spiders? The “Menos aflição” (less distress) mode swaps them for gentler shapes.",
+    "b.h":"Four beetles, four special moves","b.intro":"The same hero can grow in four ways. Each one changes the shell, the horn and the way of fighting.",
+    "b1.alt":"Beetle with a red shell and a pincer-shaped horn","b1.p":"The ram. Fights up close, chaining one horn strike into the next.",
+    "b2.alt":"Beetle with a thick greenish shell, like stone","b2.p":"The wall. Takes the hit and gives it back.",
+    "b3.alt":"Blue beetle with a long thin horn and open wings","b3.p":"The gale. Never stops: the faster it flies, the deeper it cuts.",
+    "b4.alt":"Golden beetle with a lantern hanging from the tip of its horn","b4.p":"The lighthouse. Attacks from afar, calmly.",
+    "g.h":"Special moves",
+    "g1.n":"Sunbeam","g1.p":"A beam that goes through everything.",
+    "g2.n":"Tremor","g2.p":"A wave of spikes that stuns whoever is close.",
+    "g3.n":"Thunder","g3.p":"A bolt that jumps from enemy to enemy.",
+    "g4.n":"Swarm","g4.p":"Fireflies of light that chase their target.",
+    "g.note":"Each move also has two paths to grow along: twelve forms in all.",
+    "j.h":"Screens from the game","j.intro":"Real captures, no mock-ups. The game is still changing.",
+    "j1.alt":"A fight in the Forest: the beetle in the center, the Centipede nearby and its health bar at the top","j1.cap":"The Centipede comes rolling. The hint tells you what to do.",
+    "j2.alt":"The same fight with the Guard open notice under the Centipede's health bar","j2.cap":"Guard open: this is the time to answer.",
+    "j3.alt":"Upgrade screen with the Horn, Shell, Wings and Lantern branches","j3.cap":"Amber turns into shell: four branches to grow.",
+    "j4.alt":"Special move tree, with four moves and two paths for each","j4.cap":"The special move tree.",
+    "q1.b":"Three difficulty levels","q1":"From the gentlest to the harshest.",
+    "q2.b":"Keyboard, mouse or controller","q2":"And you can remap the keys.",
+    "q3.b":"English voices","q3":"Text and subtitles in Portuguese.",
+    "q4.b":"PC only (Windows)","q4":"Not coming to phones.",
+    "now.h":"Where it stands","now.intro":"The main parts are done. Now it is time to review and fine-tune.",
+    "now.okh":"Done","now.ok1":"The six lands","now.ok2":"The eight bosses","now.ok3":"The four beetles","now.ok4":"The narration","now.ok5":"Controller support and saving",
+    "now.todoh":"In progress","now.td1":"Scenery review","now.td2":"Upgrade tree review","now.td3":"Fight balance",
+    "log":"Milestones","tl.1":"Full narration and controller support.","tl.2":"Special moves, four beetles and key remapping.","tl.3":"New boss attacks and a difficulty that climbs all the way to Breu.",
+    "now.honest":"There is no release date or price yet. When the Steam page opens, the button here will start working.",
+    "foot.ai":"Lumeeiro's voices, models and code are made with artificial intelligence tools. The direction, the choices and the testing are mine.",
+    "foot.alt":"GDM Game Development Studio, back to home","foot.c":"Contact:","foot.p":"© 2026 GDM Game Development Studio. No cookies, no tracking."
+  };
+  var TITLE = {pt:document.title, en:document.title};
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lang = "pt", store = [];
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ store.push([el,"html",el.innerHTML,el.getAttribute("data-i18n")]); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(function(el){ store.push([el,"alt",el.alt,el.getAttribute("data-i18n-alt")]); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ store.push([el,"aria",el.getAttribute("aria-label"),el.getAttribute("data-i18n-aria")]); });
+  function t(pt, en){ return lang === "en" ? en : pt; }
+  function setLang(l){
+    lang = l;
+    store.forEach(function(s){
+      var v = l === "en" && EN[s[3]] !== undefined ? EN[s[3]] : s[2];
+      if (s[1] === "html") s[0].innerHTML = v; else if (s[1] === "alt") s[0].alt = v; else s[0].setAttribute("aria-label", v);
+    });
+    document.documentElement.lang = l === "en" ? "en" : "pt-BR";
+    document.title = TITLE[l];
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    document.querySelectorAll("a[data-back]").forEach(function(a){ a.href = "../index.html?jogo=lm" + (l === "en" ? "&lang=en" : ""); });
+    document.getElementById("enNote").hidden = l !== "en";
+    try { history.replaceState(null, "", (l === "en" ? "?lang=en" : location.pathname) + location.hash); } catch(e) {}
+    steamLabels(); lampLabel(); verdict.className = "verdict"; verdict.textContent = "";
+  }
+
+  /* ---------- botão da Steam: um endereço só, para todos os lugares ---------- */
+  function steamLabels(){
+    document.querySelectorAll("[data-steam]").forEach(function(a){
+      a.classList.toggle("soon", !LINKS.steam);
+      if (LINKS.steam){ a.href = LINKS.steam; a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); }
+      else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+      a.textContent = LINKS.steam ? t("Adicionar à lista de desejos", "Add to your wishlist") : t("Em breve na Steam", "Coming soon to Steam");
+    });
+  }
+
+  /* ---------- trailer: só baixa e toca quando a pessoa aperta ---------- */
+  var scr = document.getElementById("trailer"), tv = document.getElementById("trailerVid"), SRC = "../assets/lm-trailer.mp4";
+  function playTrailer(){
+    if (tv.getAttribute("src") !== SRC) tv.setAttribute("src", SRC);
+    tv.controls = true; scr.classList.add("on"); tv.focus({preventScroll:true});
+    var p = tv.play(); if (p && p.catch) p.catch(function(){});
+  }
+  document.getElementById("tvPlay").addEventListener("click", playTrailer);
+  document.querySelectorAll("[data-trailer]").forEach(function(b){
+    b.addEventListener("click", function(){ scr.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"}); playTrailer(); });
+  });
+
+  /* ---------- demonstração: o olhar do Urutau ---------- */
+  var scene = document.getElementById("scene"), gaze = document.getElementById("gaze"), verdict = document.getElementById("verdict"), lampBtn = document.getElementById("lampBtn");
+  var lit = true, over = false, caught = false, T = 5200, clock = 0, last = 0, seen = false, raf = 0;
+  function lampLabel(){ lampBtn.textContent = lit ? t("Apagar a lanterna", "Put out the lantern") : t("Acender a lanterna", "Light the lantern"); lampBtn.setAttribute("aria-pressed", String(lit)); scene.classList.toggle("lit", lit); }
+  function say(bad){ verdict.className = "verdict show " + (bad ? "bad" : "good"); verdict.textContent = bad ? t("Ele viu você", "He saw you") : t("Ele passou direto", "He looked right past you"); scene.classList.toggle("seen", bad); }
+  function angles(){ /* do olho até o besouro, na medida da cena */
+    var w = scene.clientWidth, h = scene.clientHeight; return Math.atan2(h * (.76 - .30), w * (.84 - .62)) * 180 / Math.PI;
+  }
+  function frame(now){
+    raf = seen ? requestAnimationFrame(frame) : 0;
+    var dt = Math.min(50, now - last); last = now; clock = (clock + dt) % T;
+    var target = angles(), a = target + 46 * Math.cos(clock / T * 2 * Math.PI);
+    gaze.style.setProperty("--a", a.toFixed(2) + "deg");
+    var on = Math.abs(a - target) < 10;
+    if (on && !over){ over = true; caught = false; }
+    if (on && lit && !caught){ caught = true; say(true); }
+    if (!on && over){ over = false; if (!caught) say(false); else setTimeout(function(){ scene.classList.remove("seen"); }, 350); }
+  }
+  function still(){ /* movimento reduzido: o olhar fica parado em cima dele e só a lanterna muda */
+    gaze.style.setProperty("--a", angles().toFixed(2) + "deg"); say(lit);
+  }
+  function toggle(){ lit = !lit; lampLabel(); if (reduce) still(); }
+  lampBtn.addEventListener("click", toggle);
+  lampBtn.addEventListener("keydown", function(e){ if ((e.key === "q" || e.key === "Q") && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); toggle(); } });
+  function start(){ if (!raf){ last = performance.now(); raf = requestAnimationFrame(frame); } }
+  if (reduce){ window.addEventListener("resize", still); }
+  else if ("IntersectionObserver" in window){ new IntersectionObserver(function(es){ es.forEach(function(e){ seen = e.isIntersecting; if (seen) start(); }); }, {threshold:.2}).observe(scene); }
+  else { seen = true; start(); }
+
+  document.querySelectorAll(".lang button").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.lang); if (reduce) still(); }); });
+  if (/[?&]lang=en\b/.test(location.search)) setLang("en"); else { steamLabels(); lampLabel(); }
+  if (reduce) still();
+})();
+</script>
+</body>
+</html>
