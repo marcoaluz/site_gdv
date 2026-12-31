@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olha a Água! · GDM Game Development Studio</title>
+<meta name="description" content="Olha a Água!: você é vendedor ambulante num farol brasileiro. No verde enche a caixa, no vermelho corre entre os carros e vende, e volta antes de abrir. Em breve na Steam, para PC.">
+<meta name="theme-color" content="#06306a">
+<!-- A prévia em redes sociais precisa do endereço completo do site. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GDM Game Development Studio">
+<meta property="og:title" content="Olha a Água!">
+<meta property="og:description" content="No verde, encha a caixa. No vermelho, corra entre os carros e venda. PC, em breve na Steam.">
+<meta property="og:url" content="https://www.gamedevm.com/olha-a-agua/">
+<meta property="og:image" content="https://www.gamedevm.com/assets/og-olha-a-agua.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Olha a Água!: o Seu Semá, um semáforo de bigode, e dois vendedores numa avenida brasileira colorida">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/oa-icon-180.png">
+<link rel="apple-touch-icon" href="../assets/oa-icon-180.png">
+<style>
+@font-face{font-family:"Knewave";font-weight:400;font-display:swap;src:url("../assets/fonts/Knewave-Regular.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url("../assets/fonts/BarlowCondensed-SemiBold.woff2") format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url("../assets/fonts/BarlowCondensed-ExtraBold.woff2") format("woff2")}
+/* Clima do jogo: cartaz de feira e letreiro popular. Faixa vermelha torta, etiqueta de oferta, papel com picote, sombra dura. */
+:root{
+  color-scheme:light;
+  --am:#ffd505; --vm:#e4002b; --az:#0b4da2; --vd:#0a8f4d; --cr:#fff6e3; --tx:#1b1a22; --oc:#c98f00;
+  --vm-dk:#9c001d; --az-dk:#06306a; --vd-dk:#055c31;
+  --f-tit:"Knewave","Segoe Print","Arial Black",Impact,sans-serif;
+  --f-txt:"Barlow Condensed","Arial Narrow","Roboto Condensed","Segoe UI",sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --mola:cubic-bezier(.2,1.5,.4,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:84px;background:var(--az-dk);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cr);color:var(--tx);font:600 20px/1.42 var(--f-txt);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit}
+p,h1,h2,h3,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+b,strong{font-weight:800}
+a{color:var(--az);text-underline-offset:3px}
+:focus-visible{outline:4px solid var(--tx);outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:200;background:var(--am);color:var(--tx);padding:10px 14px;font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{position:relative;max-width:1180px;margin-inline:auto;padding-inline:var(--gut)}
+
+/* topo azul, com toldo pendurado */
+.top{position:sticky;top:0;z-index:60;background:linear-gradient(#0a2a5c,#071c40);color:#fff}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:13px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--vm) 0 22px,var(--cr) 22px 44px);
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 3px no-repeat,radial-gradient(circle at 50% 0,#000 10px,#0000 10.6px) 0 3px/22px 11px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 3px no-repeat,radial-gradient(circle at 50% 0,#000 10px,#0000 10.6px) 0 3px/22px 11px repeat-x}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.back{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;min-height:46px;padding-right:6px}
+.back img{width:66px}
+.back span{font-size:1.05rem;letter-spacing:.01em}
+.back:hover span{text-decoration:underline}
+.lang{display:flex;flex:none;border:3px solid var(--am);border-radius:9px;overflow:hidden}
+.lang button{border:0;background:transparent;min-width:46px;min-height:40px;font-weight:800;letter-spacing:.05em;color:#fff;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--am);color:var(--tx)}
+.top :focus-visible{outline-color:#fff;box-shadow:none}
+
+/* peças de cartaz */
+.tit{font:400 clamp(2.6rem,7vw,5rem)/1.06 var(--f-tit);letter-spacing:-.01em;color:var(--vm);paint-order:stroke fill;-webkit-text-stroke:.13em #fff;filter:drop-shadow(.045em .055em 0 var(--az))}
+.faixa{display:inline-block;position:relative;isolation:isolate;font:400 clamp(2rem,5.2vw,3.5rem)/1.08 var(--f-tit);color:var(--cr);text-shadow:.045em .055em 0 #8d0019;padding:.16em .5em .26em;transform:rotate(-2deg)}
+.faixa::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--vm);clip-path:polygon(0 7%,99.2% 0,100% 91%,.7% 100%);filter:none}
+.faixa::after{content:"";position:absolute;inset:0;z-index:-2;transform:translate(6px,7px);background:var(--f,var(--oc));clip-path:polygon(0 7%,99.2% 0,100% 91%,.7% 100%)}
+.faixa.azul::before{background:var(--az)}.faixa.azul{text-shadow:.045em .055em 0 #042450}
+.cab{margin-bottom:clamp(26px,4vw,44px);max-width:900px}
+.cab p{margin-top:26px;font-size:clamp(1.2rem,1.9vw,1.42rem);line-height:1.36;max-width:64ch}
+.etq{display:inline-flex;align-items:center;gap:9px;background:var(--am);color:var(--tx);font-weight:800;font-size:1.12rem;line-height:1;padding:10px 16px 11px 14px;clip-path:polygon(0 50%,13px 0,100% 0,100% 100%,13px 100%)}
+.etq::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--tx);margin-left:6px}
+.sombra{filter:drop-shadow(0 5px 0 rgba(6,20,50,.5))}
+.papel{position:relative;isolation:isolate;filter:drop-shadow(0 7px 0 var(--sb,var(--oc)))}
+.papel::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:5px 5px 0 0;background:repeating-linear-gradient(#0000 0 27px,rgba(11,77,162,.075) 27px 28px),#fffaf0;
+  -webkit-mask:conic-gradient(from -45deg at 50% 100%,#0000 90deg,#000 0) 50% 100%/18px 10px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 9.5px) no-repeat;mask:conic-gradient(from -45deg at 50% 100%,#0000 90deg,#000 0) 50% 100%/18px 10px repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 9.5px) no-repeat}
+.fita::after{content:"";position:absolute;z-index:4;top:-11px;left:50%;width:92px;height:25px;margin-left:-46px;transform:rotate(-3deg);background:rgba(255,226,122,.9);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+.raios{position:relative;isolation:isolate;overflow:hidden}
+.raios::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 4deg at 50% 46%,var(--raio,rgba(255,255,255,.2)) 0 9deg,#0000 9deg 18deg)}
+
+/* botões em relevo, como os do menu do jogo */
+.bt{--b:var(--vm);--gr:var(--vm-dk);display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:12px 24px 15px;border:0;border-radius:13px;cursor:pointer;text-decoration:none;text-align:center;
+  font:400 clamp(1.35rem,2.4vw,1.62rem)/1.05 var(--f-tit);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.28);background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.06) 46%,rgba(0,0,0,.08) 54%,rgba(0,0,0,.02)),var(--b);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.13),0 2px 0 var(--gr),0 4px 0 var(--gr),0 6px 0 var(--gr),0 8px 0 var(--gr),0 14px 13px rgba(10,20,50,.42);transition:transform .2s var(--mola),box-shadow .2s,filter .2s}
+.bt svg{width:24px;height:24px;flex:none;fill:currentColor;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.bt.az{--b:var(--az);--gr:var(--az-dk)}.bt.vd{--b:var(--vd);--gr:var(--vd-dk)}.bt.am{--b:var(--am);--gr:#b98a00;color:var(--tx);text-shadow:0 2px 0 rgba(255,255,255,.45)}
+.bt:hover{transform:translateY(-4px) scale(1.035);filter:brightness(1.05)}
+.bt:active{transform:translateY(6px);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.13),0 2px 0 var(--gr),0 5px 7px rgba(10,20,50,.4)}
+/* "Em breve na Steam" ainda não leva a lugar nenhum: é etiqueta carimbada, e não botão */
+.breve{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:11px 20px 12px;border:3px dashed var(--tx);border-radius:10px;background:var(--cr);color:var(--tx);font:800 1.35rem/1.05 var(--f-txt)}
+.breve svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+
+/* divisas: calçadão e toldo, só em CSS */
+.calcada{position:relative;z-index:2;height:86px;--k:#23222c;--a:radial-gradient(circle at 40px 27px,#0000 12.4px,var(--k) 13.4px 26.6px,#0000 27.6px);--b:radial-gradient(circle at 40px 0,#0000 12.4px,var(--k) 13.4px 26.6px,#0000 27.6px);
+  background:repeating-linear-gradient(90deg,var(--am) 0 44px,#fffaf0 44px 88px) 0 0/100% 9px no-repeat,linear-gradient(rgba(27,26,34,.55),rgba(27,26,34,0)) 0 9px/100% 9px no-repeat,
+  var(--a) 0 -6px/80px 27px repeat-x,var(--b) 40px 21px/80px 27px repeat-x,var(--a) 0 28px/80px 27px repeat-x,var(--b) 40px 55px/80px 27px repeat-x,var(--a) 0 62px/80px 27px repeat-x,#f3ead6}
+.toldo{position:relative;z-index:3;height:62px;margin-bottom:-62px;filter:drop-shadow(0 7px 0 rgba(27,26,34,.22));pointer-events:none}
+.toldo::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.24),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 62%,rgba(0,0,0,.13)),repeating-linear-gradient(90deg,var(--t1,var(--vm)) 0 52px,var(--t2,#fffaf0) 52px 104px) 50% 0;
+  -webkit-mask:linear-gradient(#000 0 0) 0 0/100% 37px no-repeat,radial-gradient(circle at 50% 0,#000 25px,#0000 25.7px) 0 36.5px/52px 26px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 37px no-repeat,radial-gradient(circle at 50% 0,#000 25px,#0000 25.7px) 0 36.5px/52px 26px repeat-x}
+section{position:relative;overflow-x:clip;padding-block:clamp(70px,9vw,118px)}
+.toldo + section{padding-top:clamp(124px,13vw,172px)}
+
+/* abertura */
+.abre{padding:0;min-height:min(calc(100svh - 58px),860px);display:grid;align-items:center;background:#3f86d4;overflow:hidden;isolation:isolate}
+.abre picture{position:absolute;inset:0;z-index:-2}
+.abre picture img{width:100%;height:100%;object-fit:cover;object-position:72% 60%}
+.abre::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,28,70,.42),rgba(6,28,70,.14) 40%,rgba(6,28,70,0) 58%)}
+.abre .txt{width:100%;padding-block:40px 190px}
+.copia{max-width:590px;display:flex;flex-direction:column;align-items:flex-start;gap:22px}
+.abre h1{font-size:clamp(4.2rem,9.6vw,8.4rem);line-height:.98;transform:rotate(-5deg);transform-origin:0 60%;margin:8px 0 6px}
+.abre .diz{position:relative;isolation:isolate;color:var(--cr);font-weight:800;font-size:clamp(1.24rem,1.9vw,1.5rem);line-height:1.3;padding:15px 24px 19px 20px;transform:rotate(-1deg)}
+.abre .diz::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--az);clip-path:polygon(.5% 0,100% 5%,99% 95%,0 100%)}
+.acoes{display:flex;flex-wrap:wrap;gap:16px 18px;align-items:center}
+.fila{position:absolute;z-index:3;left:0;right:0;bottom:-6px;pointer-events:none}
+.fila ul{display:flex;gap:0;align-items:flex-end;width:min(48%,600px)}
+.fila li{flex:1 1 0;min-width:0}
+.fila img{width:116%;max-width:none;margin-left:-8%;filter:drop-shadow(0 5px 0 rgba(6,20,50,.4))}
+.fila li:nth-child(even) img{margin-bottom:10px}
+@media (prefers-reduced-motion:no-preference){
+  .abre h1{animation:pregar .6s .1s var(--mola) both}
+  .abre .etq{animation:cair .5s .35s var(--mola) both}.abre .diz{animation:cair .5s .45s var(--mola) both}.abre .acoes{animation:cair .5s .55s var(--mola) both}
+  .fila li{animation:pulo .5s calc(.55s + var(--i)*.07s) var(--mola) both}
+}
+@keyframes pregar{from{opacity:0;transform:rotate(-16deg) scale(1.5)}}
+@keyframes cair{from{opacity:0;transform:translateY(-26px) rotate(3deg)}}
+@keyframes pulo{from{opacity:0;transform:translateY(46px)}}
+
+/* trailer */
+.filme{background:var(--az);color:var(--cr);--raio:rgba(255,255,255,.07)}
+.filme .cab p{color:#fff}
+.tela{position:relative;max-width:1000px;margin-inline:auto;padding:14px 14px 18px;background:var(--am);border-radius:10px;box-shadow:0 10px 0 var(--az-dk),0 22px 34px rgba(3,14,38,.5);transform:rotate(-.6deg)}
+.tela .fita2{position:absolute;z-index:3;width:104px;height:28px;background:rgba(255,240,180,.92);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+.tela .fita2.a{left:-30px;top:-4px;transform:rotate(-38deg)}.tela .fita2.b{right:-30px;top:-4px;transform:rotate(38deg)}
+.tela video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#071c40;border-radius:4px}
+.toca{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(84px,12vw,124px);height:clamp(84px,12vw,124px);padding:0;border-radius:50%}
+.toca svg{width:46%;height:46%;margin-left:9%}
+.toca:hover{transform:translate(-50%,-54%) scale(1.06)}.toca:active{transform:translate(-50%,-45%)}
+.legenda{margin:26px auto 0;max-width:1000px;font-size:1.14rem;color:#dbe7ff}
+
+/* como se joga */
+.joga{background:var(--am);--raio:rgba(255,255,255,.24)}
+.joga .tit{transform:rotate(-3deg);transform-origin:0 50%}
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;counter-reset:p}
+.passos li{padding:26px 22px 34px}
+.passos li:nth-child(1){transform:rotate(-1.2deg)}.passos li:nth-child(2){transform:rotate(.7deg)}.passos li:nth-child(3){transform:rotate(-.5deg)}
+.passos h3{display:flex;align-items:center;gap:13px;font:400 1.75rem/1.05 var(--f-tit);color:var(--az)}
+.luz{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:5px solid var(--tx);background:var(--l);color:#fff;font:400 1.75rem/1 var(--f-tit);box-shadow:inset 0 5px 0 rgba(255,255,255,.35),0 4px 0 rgba(27,26,34,.35);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.passos p{margin-top:14px}
+.demo{margin-top:clamp(40px,5vw,62px);display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:0;background:var(--tx);border-radius:16px;box-shadow:0 10px 0 var(--oc),0 20px 30px rgba(90,60,0,.35);overflow:hidden}
+.pista{min-width:0;padding:12px}
+.placar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;margin-bottom:10px;color:#fff;font-weight:800;line-height:1}
+.placar>div{display:flex;align-items:center;gap:9px;min-height:52px;padding:6px 13px;border-radius:9px;background:#2e2c3a}
+.placar b{font:400 1.75rem/1 var(--f-tit)}
+.placar .sinal{background:var(--vd);transition:background .2s}.placar .sinal b{min-width:1.35em;text-align:center}
+.fechado .placar .sinal{background:var(--vm)}
+.placar .caixa{background:var(--am);color:var(--tx);justify-content:space-between}.placar .caixa b{font-size:1.95rem}
+.placar .emb{opacity:.45;transition:opacity .2s}.placar .emb.on{opacity:1;background:var(--az)}
+.rua{position:relative;aspect-ratio:5/4;overflow:hidden;border-radius:9px;background:#57566b;container-type:inline-size;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rua>img{position:absolute}
+.rua .chao{inset:0;width:100%;height:100%}
+.rua .verde{left:var(--vx);top:var(--vy);width:var(--vw);transition:opacity .15s}
+.fechado .rua .verde{opacity:0}
+.car{max-width:none;left:var(--x);top:var(--y);width:var(--w);z-index:var(--z);transform:translate(var(--sx),var(--sy)) scale(.42);transform-origin:50% 0;opacity:0;transition:transform .75s cubic-bezier(.15,.75,.3,1) var(--d),opacity .2s var(--d)}
+.fechado .car{transform:none;opacity:1}
+.rua.sai .car{transform:translate(-18%,190%) scale(1.5);opacity:0;transition:transform .8s ease-in var(--d),opacity .25s calc(var(--d) + .5s)}
+.vend{max-width:none;left:85.24%;top:92.17%;width:12.17%;z-index:80;transform:translate(-68.5%,-83.5%) scale(var(--e,1));transform-origin:68.5% 83.5%;transition:left var(--t,.3s) linear,top var(--t,.3s) linear,transform var(--t,.3s) linear}
+.vend.anda{animation:trote .22s infinite alternate}
+@keyframes trote{to{margin-top:-1.4%}}
+.freg{position:absolute;z-index:var(--zz);left:var(--x);top:var(--y);width:var(--w);height:var(--h);padding:0;border:0;background:none;border-radius:12px;cursor:default;-webkit-tap-highlight-color:transparent}
+.freg.quer{cursor:pointer}
+.freg i{position:absolute;left:var(--bx);top:var(--by);width:max(10.4cqw,44px);height:max(10.4cqw,44px);margin:calc(max(10.4cqw,44px)*-.86) 0 0 calc(max(10.4cqw,44px)*-.5);border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--vm),0 5px 0 3px rgba(10,20,50,.3);display:grid;place-items:center;transform:scale(0);transition:transform .28s var(--mola)}
+.freg i::after{content:"";position:absolute;left:50%;bottom:-13px;margin-left:-8px;border:8px solid #0000;border-top:11px solid var(--vm);border-bottom:0}
+.freg i img{width:80%;position:relative;z-index:1}
+.freg.quer i{transform:none}
+.freg.quer:hover i{transform:scale(1.14) rotate(-4deg)}
+.freg.fila-ok i{box-shadow:0 0 0 4px var(--az),0 5px 0 3px rgba(10,20,50,.3);transform:scale(.88)}.freg.fila-ok i::after{border-top-color:var(--az)}
+.freg:focus-visible{outline:4px solid #fff;outline-offset:-2px;box-shadow:0 0 0 4px var(--tx)}
+.volta{position:absolute;z-index:95;right:2%;top:70%;min-height:44px;padding:7px 12px 9px;border:0;border-radius:9px;background:var(--vd);color:#fff;font:400 clamp(1rem,3.6cqw,1.35rem)/1 var(--f-tit);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 5px 0 var(--vd-dk);cursor:pointer;visibility:hidden}
+.fechado .volta{visibility:visible}
+.volta::after{content:"";position:absolute;left:50%;bottom:-17px;margin-left:-9px;border:9px solid #0000;border-top:12px solid var(--vd-dk);border-bottom:0}
+.acaba .volta{animation:chama .32s infinite alternate}
+@keyframes chama{to{transform:scale(1.14);filter:brightness(1.25)}}
+.acaba .rua{box-shadow:inset 0 0 0 6px var(--am)}
+.pop{position:absolute;z-index:120;left:var(--x);top:var(--y);transform:translate(-50%,-100%);font:400 clamp(1.5rem,6.6cqw,2.6rem)/1 var(--f-tit);color:#fff;-webkit-text-stroke:.24em var(--vd);paint-order:stroke fill;white-space:nowrap;pointer-events:none;animation:sobe 1s ease-out forwards}
+@keyframes sobe{0%{opacity:0;transform:translate(-50%,-60%) scale(.5)}20%{opacity:1;transform:translate(-50%,-110%) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-220%)}}
+.grito{position:absolute;z-index:130;left:0;right:0;top:42%;text-align:center;font:400 clamp(2.2rem,11.5cqw,5rem)/1 var(--f-tit);color:var(--vm);-webkit-text-stroke:.16em #fff;paint-order:stroke fill;filter:drop-shadow(.04em .06em 0 var(--az));transform:rotate(-5deg);pointer-events:none;animation:berra 1.15s var(--mola) forwards}
+.grito.v{color:var(--vd)}
+@keyframes berra{0%{opacity:0;transform:rotate(-14deg) scale(1.8)}22%{opacity:1;transform:rotate(-5deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(-5deg) scale(1.06)}}
+.capa{position:absolute;inset:0;z-index:140;display:grid;place-items:center;padding:12px;background:rgba(9,20,52,.42)}
+.conta{position:relative;text-align:center;padding:16px 26px 30px;min-width:min(330px,94%);transform:rotate(-1.5deg)}
+.conta small{display:block;font-size:1.12rem;font-weight:800}
+.conta strong{display:block;font:400 clamp(2.8rem,15cqw,4.7rem)/1 var(--f-tit);color:var(--vd);margin:2px 0 6px}
+.conta p{font-size:1.1rem;line-height:1.25;margin-bottom:12px}
+.papo{display:flex;flex-direction:column;gap:18px;padding:22px 24px 24px;background:#fffaf0;color:var(--tx)}
+.papo h3{font:400 1.85rem/1.05 var(--f-tit);color:var(--az)}
+.semafala{display:grid;grid-template-columns:138px minmax(0,1fr);gap:14px;align-items:center}
+.semafala img{width:138px}
+.semafala p{position:relative;background:var(--am);border-radius:12px;padding:12px 14px;font-weight:800;line-height:1.25;min-height:92px;display:flex;align-items:center}
+.semafala p::before{content:"";position:absolute;left:-13px;top:50%;margin-top:-9px;border:9px solid #0000;border-right:14px solid var(--am);border-left:0}
+.tabela{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:12px 10px 13px;background:var(--az);border-radius:9px;box-shadow:inset 0 0 0 3px var(--az-dk),0 5px 0 var(--az-dk)}
+.tabela li{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabela img{width:min(58px,100%)}
+.tabela b{font:400 1.18rem/1 var(--f-tit);color:var(--tx);background:var(--am);padding:4px 7px 6px;white-space:nowrap;transform:rotate(-3deg);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.papo .nota{font-size:1.04rem;line-height:1.35;color:#4a4552;border-top:3px dashed rgba(27,26,34,.25);padding-top:14px;margin-top:auto}
+.opc{display:flex;align-items:center;gap:11px;min-height:44px;cursor:pointer;font-weight:800;line-height:1.2}
+.opc input{width:26px;height:26px;margin:0;flex:none;accent-color:var(--vd)}
+
+/* jogue de dois */
+.dois{color:#fff;background:linear-gradient(101deg,var(--az) 0 49.9%,var(--vm) 50% 100%);--raio:rgba(255,255,255,.08);text-align:center}
+.dois .cab{margin-inline:auto}
+.dois .cab p{margin:36px auto 0;font-size:clamp(1.35rem,2.2vw,1.7rem);font-weight:800}
+.dois .tit{font-size:clamp(3.2rem,9.6vw,7rem);transform:rotate(-3deg);color:var(--am);-webkit-text-stroke-color:var(--tx);filter:drop-shadow(.04em .05em 0 rgba(0,0,0,.45))}
+.quadro{position:relative;max-width:1040px;margin-inline:auto;padding:13px 13px 16px;background:#fffaf0;box-shadow:0 9px 0 rgba(27,26,34,.45),0 20px 32px rgba(10,10,30,.4);transform:rotate(.7deg)}
+.quadro img{width:100%}
+.modos{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin-top:44px;text-align:left}
+.modos>li{color:var(--tx);padding:26px 28px 36px;--sb:rgba(27,26,34,.42)}
+.modos>li:nth-child(1){transform:rotate(-1deg)}.modos>li:nth-child(2){transform:rotate(1deg)}
+.modos h3{font:400 clamp(1.9rem,3.6vw,2.5rem)/1.02 var(--f-tit);color:var(--az)}
+.modos>li:nth-child(2) h3{color:var(--vm-dk)}
+.modos p{margin-top:12px}
+.ou{position:absolute;left:50%;top:50%;z-index:5;width:92px;height:92px;margin:-52px 0 0 -46px;display:grid;place-items:center;background:var(--am);color:var(--tx);font:400 1.8rem/1 var(--f-tit);clip-path:polygon(96.3% 54.5%,83.9% 62.1%,91.7% 77.5%,74.4% 76.4%,72.5% 89.4%,59.3% 84.8%,51% 100%,42.1% 85.1%,29.3% 90.3%,26.7% 77.4%,9.5% 79.3%,16.6% 63.5%,4% 56.4%,14.2% 46.4%,2.9% 33.2%,20% 30.2%,18.4% 16.9%,32.6% 18.5%,37% 1.7%,49.3% 14%,60.2% 6.1%,66.1% 17.8%,82.4% 11.9%,79.2% 28.9%,93.1% 33.2%,85.6% 44.9%)}
+.juntos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:38px}
+.juntos li{background:var(--tx);color:#fff;font-weight:800;line-height:1.15;padding:12px 18px 13px;border-radius:9px;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.juntos li.teste{background:var(--am);color:var(--tx)}
+
+/* os 7 mundos */
+.lugares{background:repeating-linear-gradient(90deg,rgba(201,143,0,.07) 0 2px,#0000 2px 46px),var(--cr)}
+.mundos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 28px}
+.mundo{position:relative;grid-column:span 2;display:flex;flex-direction:column;background:#fffaf0;border:4px solid var(--tx);border-radius:7px;box-shadow:0 8px 0 var(--oc)}
+.mundo:nth-child(1),.mundo:nth-child(2),.mundo:nth-child(6),.mundo:nth-child(7){grid-column:span 3}
+.mundo:nth-child(odd){transform:rotate(-.6deg)}.mundo:nth-child(even){transform:rotate(.6deg)}
+.mundo figure{position:relative;aspect-ratio:16/9;background:#8fb7d8;overflow:hidden}
+.mundo figure img{width:100%;height:100%;object-fit:cover}
+.mundo h3{position:relative;z-index:2;margin:-23px 0 0 -10px;align-self:flex-start;background:var(--vm);color:var(--cr);font:400 clamp(1.6rem,2.7vw,2rem)/1 var(--f-tit);padding:8px 22px 11px 16px;text-shadow:.045em .055em 0 #8d0019;clip-path:polygon(0 0,100% 6%,98% 100%,0 94%)}
+.mundo h3 span{color:var(--am);margin-right:6px}
+.mundo dl{margin:0;padding:12px 18px 18px;display:grid;gap:14px;flex:1;align-content:start}
+.mundo dl>div{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;align-items:center}
+.mundo dt{grid-column:2;font-weight:800;font-size:1.05rem;line-height:1;color:var(--vm-dk);text-transform:uppercase;letter-spacing:.04em}
+.mundo .chefe dt{color:var(--az)}
+.mundo dd{grid-column:2;margin:0;line-height:1.3}
+.mundo .ic{grid-row:1/3;grid-column:1;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--am);border:4px solid var(--tx)}
+.mundo .ic svg{width:40px;height:40px;fill:none;stroke:var(--tx);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.mundo .chefe .ic{background:var(--c)}
+.mundo .chefe .ic img{width:112%;max-width:none;margin-top:6px}
+.reta{margin-top:40px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 26px;align-items:center;background:var(--tx);color:#fff;padding:22px 28px 24px;clip-path:polygon(0 4%,99.6% 0,100% 95%,.5% 100%)}
+.reta b{font:400 clamp(1.7rem,3.2vw,2.3rem)/1 var(--f-tit);color:var(--am)}
+
+/* vendedores */
+.turma{background:var(--vd);--raio:rgba(255,255,255,.07)}
+.turma .cab p{color:#fff;font-weight:800}
+.album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 22px}
+.fig{position:relative;display:flex;flex-direction:column;background:#fffaf0;border-radius:10px;padding:9px 9px 0;box-shadow:0 7px 0 var(--vd-dk)}
+.fig:nth-child(odd){transform:rotate(-.8deg)}.fig:nth-child(3n+2){transform:rotate(.9deg)}
+.fig .foto{position:relative;height:246px;border-radius:6px;overflow:hidden;background:repeating-conic-gradient(from 4deg at 50% 62%,rgba(255,255,255,.2) 0 9deg,#0000 9deg 18deg),var(--c)}
+.fig .foto img{position:absolute;left:50%;bottom:-8px;width:auto;max-width:none;height:240px;transform:translateX(-47%)}
+.fig .idade{position:absolute;z-index:2;right:-9px;top:-13px;display:grid;place-items:center;align-content:center;width:74px;height:74px;border-radius:50%;background:var(--am);border:4px solid var(--tx);font:400 1.65rem/.86 var(--f-tit);transform:rotate(9deg)}
+.fig .idade small{font:800 1.02rem/1 var(--f-txt)}
+.fig h3{font:400 1.8rem/1 var(--f-tit);color:var(--az);margin:13px 7px 0}
+.fig .dom{margin:4px 7px 0;font-weight:800;line-height:1.15;color:#5a4310}
+.fig .esp{margin:11px 0 0;padding:11px 9px 17px;border-top:3px dashed rgba(27,26,34,.25);line-height:1.28;flex:1}
+.fig .esp b{display:block;font:400 1.32rem/1.05 var(--f-tit);color:var(--vm-dk);margin-bottom:5px}
+
+/* de chinelo à gala */
+.gala{background:var(--am);--raio:rgba(255,255,255,.24)}
+.gala .tit{transform:rotate(-3deg);transform-origin:0 50%}
+.quem{display:flex;flex-wrap:wrap;gap:12px 9px;margin-bottom:30px}
+.quem button{display:flex;align-items:center;gap:7px;min-height:60px;padding:4px 13px 6px 4px;border:4px solid var(--tx);border-radius:40px;background:#fffaf0;font:400 1.16rem/1 var(--f-tit);cursor:pointer;box-shadow:0 5px 0 rgba(27,26,34,.35);transition:transform .2s var(--mola)}
+.quem button span{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--c);display:block}
+.quem button img{width:100%;margin-top:4px}
+.quem button:hover{transform:translateY(-3px)}
+.quem button[aria-pressed="true"]{background:var(--az);color:#fff;transform:translateY(3px);box-shadow:0 2px 0 rgba(27,26,34,.35)}
+.degraus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:end}
+.degraus li{display:flex;flex-direction:column;align-items:center}
+.degraus img{width:auto;height:clamp(220px,28vw,350px);position:relative;z-index:1;margin-bottom:-16px;transition:opacity .2s}
+.degraus div{width:100%;padding:28px 18px 22px;min-height:var(--alt);color:#fff;background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,0) 14px),var(--cd);border:solid var(--tx);border-width:5px 0 0 5px}
+.degraus li:last-child div{border-right-width:5px}
+.degraus h3{font:400 clamp(1.45rem,2.4vw,1.85rem)/1.02 var(--f-tit);margin-bottom:8px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.degraus p{line-height:1.28;font-weight:800}
+.degraus li:nth-child(1){--cd:#6d4a1d;--alt:206px}.degraus li:nth-child(2){--cd:var(--vd-dk);--alt:252px}.degraus li:nth-child(3){--cd:var(--az);--alt:298px}.degraus li:nth-child(4){--cd:var(--vm-dk);--alt:344px}
+.chao{border-top:5px solid var(--tx)}
+.gala .pe{margin-top:26px;font-size:1.2rem;max-width:62ch}
+
+/* em que pé está */
+.pe-esta{background:repeating-linear-gradient(90deg,rgba(201,143,0,.07) 0 2px,#0000 2px 46px),var(--cr)}
+.listas{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:start}
+.listas>div{padding:26px 28px 40px}
+.listas h3,.varal h3{font:400 1.9rem/1 var(--f-tit);color:var(--vd-dk);margin-bottom:16px}
+.listas>div:nth-child(2) h3{color:#8a4b00}
+.listas li{position:relative;padding:0 0 13px 38px;line-height:1.3}
+.listas li svg{position:absolute;left:0;top:1px;width:25px;height:25px;fill:none;stroke:var(--vd);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.listas>div:nth-child(2) li svg{stroke:#c26a00;stroke-width:4}
+.varal{margin-top:58px}
+.varal h3{color:var(--az)}
+.varal ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}
+.varal li{position:relative;padding:28px 18px 30px;line-height:1.3;--sb:rgba(201,143,0,.75)}
+.varal li:nth-child(odd){transform:rotate(-1deg)}.varal li:nth-child(even){transform:rotate(1.1deg)}
+.varal li::after{content:"";position:absolute;top:-14px;left:50%;width:15px;height:35px;margin-left:-7px;border-radius:4px;background:linear-gradient(90deg,#b98448,#e3b67a 45%,#a56f34);box-shadow:inset 0 -13px 0 -10px rgba(0,0,0,.45),0 2px 0 rgba(0,0,0,.25)}
+.varal li::before{border-radius:3px}
+.varal time::before{content:"";position:absolute;z-index:-1;top:1px;left:-24px;right:-24px;height:4px;border-radius:2px;background:repeating-linear-gradient(115deg,#8a5a22 0 4px,#c79a55 4px 8px)}
+.varal li:last-child{grid-column:span 2}
+.varal time{display:block;font:400 1.3rem/1 var(--f-tit);color:var(--vm-dk);margin-bottom:7px}
+.honesto{margin-top:40px;font-size:1.16rem;max-width:66ch}
+
+/* chamada final */
+.fim{background:var(--vm);--raio:rgba(255,255,255,.1);color:#fff;text-align:center;padding-bottom:clamp(80px,9vw,120px)}
+.fim .wrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+.fim img.sm{width:clamp(170px,22vw,250px);filter:drop-shadow(0 7px 0 rgba(90,0,18,.6))}
+.fim .tit{font-size:clamp(3.4rem,10vw,7rem);color:var(--am);-webkit-text-stroke-color:var(--tx);filter:drop-shadow(.04em .05em 0 rgba(90,0,18,.8));transform:rotate(-4deg);margin-bottom:8px}
+.fim p{font-size:clamp(1.3rem,2.2vw,1.6rem);font-weight:800;max-width:34ch;line-height:1.28}
+.fim .acoes{justify-content:center}
+.fim .mail{color:#fff;font-weight:800;font-size:1.2rem;overflow-wrap:anywhere}
+.fim :focus-visible,.dois :focus-visible,.filme :focus-visible{outline-color:#fff;box-shadow:0 0 0 7px var(--tx)}
+footer{background:#071c40;color:#dbe7ff;padding-block:26px 34px;font-size:1.05rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+footer img{width:110px}
+footer a{color:#fff}
+footer :focus-visible{outline-color:#fff;box-shadow:none}
+
+@media (max-width:1000px){
+  .abre picture img{object-position:51% 60%}
+  .copia{max-width:min(46vw,430px)}
+  .abre h1{font-size:clamp(4.6rem,11vw,6.4rem)}
+  .fila ul{width:52%}
+  .demo{grid-template-columns:minmax(0,1fr)}
+  .album{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .varal ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mundo,.mundo:nth-child(n){grid-column:span 3}
+  .mundo:nth-child(1){grid-column:span 6}
+}
+@media (max-width:820px){
+  .passos,.listas,.modos{grid-template-columns:minmax(0,1fr)}
+  .modos{gap:58px}
+  .passos h3{font-size:1.65rem}
+  .degraus{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:34px}
+  .degraus div{min-height:206px}
+  .degraus li:nth-child(even) div{border-right-width:5px}
+  .degraus img{height:clamp(200px,46vw,320px)}
+}
+@media (max-width:680px){
+  body{font-size:19px}
+  html{scroll-padding-top:78px}
+  .back img{width:58px}
+  /* celular: título no céu, a rua embaixo, os botões depois da rua */
+  .abre{display:block;min-height:0;background:linear-gradient(#2f6fc0,#4d93dc 260px,#4d93dc 55%,#3f3d58 55.1%)}
+  .abre::after{display:none}
+  .abre picture{position:relative;display:block;inset:auto;z-index:-2;margin-top:-74px}
+  .abre picture img{height:auto;aspect-ratio:900/1180;object-fit:cover;object-position:50% 100%}
+  .abre .txt{padding-block:34px 0}
+  .abre .txt .acoes{display:none}
+  .abre h1{font-size:clamp(4rem,23.5vw,7rem)}
+  .copia{gap:14px;max-width:none}
+  .abre .diz{font-size:1.2rem;padding:12px 18px 16px 16px}
+  .fila{position:relative;bottom:auto;margin-top:-58px}
+  .fila ul{width:100%}
+  .acoes.cel{padding-block:10px 40px}
+  .album{grid-template-columns:minmax(0,1fr);gap:26px}
+  .fig,.fig:nth-child(n){display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:12px;padding:9px;transform:none}
+  .fig .foto{grid-row:1/4;height:auto;min-height:206px}
+  .fig .foto img{height:196px}
+  .fig h3{margin:4px 62px 0 0}.fig .dom{margin:4px 62px 0 0}.fig .esp{padding:10px 0 6px}
+  .fig .idade{width:66px;height:66px;font-size:1.45rem;right:-5px}
+  .mundo,.mundo:nth-child(n){grid-column:1/-1}
+  .varal ol{grid-template-columns:minmax(0,1fr);gap:30px}
+  .varal li:last-child{grid-column:auto}
+  .reta{grid-template-columns:minmax(0,1fr);padding:20px 20px 24px}
+  .placar{gap:6px}.placar>div{padding:5px 9px;gap:6px;min-height:48px;font-size:1rem}.placar b{font-size:1.45rem}.placar .caixa b{font-size:1.6rem}
+  .pista{padding:7px}
+  .tabela{gap:4px;padding-inline:6px}.tabela b{font-size:1.05rem;padding-inline:5px}
+  .papo{padding:20px 16px 22px}
+  .semafala{grid-template-columns:84px minmax(0,1fr)}.semafala img{width:84px}
+  .modos>li,.listas>div{padding:24px 19px 36px}
+  .quem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  .quem button{padding-right:8px;font-size:1.14rem}
+  .degraus div{padding:26px 12px 18px;border-width:5px 0 0 4px}
+  .degraus li:nth-child(even) div{border-right-width:4px}
+  .bt,.breve{width:100%}
+  .toca{width:88px}
+  .tela{padding:9px 9px 12px}.tela .fita2{width:70px;height:22px}.tela .fita2.a{left:-20px}.tela .fita2.b{right:-20px}
+  .calcada{height:69px}
+}
+@media (min-width:681px){.acoes.cel{display:none}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .pop{animation:none!important}.grito{animation:none!important}
+  .bt:hover,.quem button:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="../index.html?jogo=oa" data-back><img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM Game Development Studio"><span data-i18n="back">◂ Voltar ao estúdio</span></a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="pt" aria-pressed="true" lang="pt-BR">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="abre" aria-labelledby="titulo">
+  <div class="wrap txt">
+    <div class="copia">
+      <div class="sombra"><p class="etq" data-i18n="tag">PC · Em breve na Steam</p></div>
+      <h1 class="tit" id="titulo" lang="pt-BR">Olha a<br>Água!</h1>
+      <p class="diz" data-i18n="lead">No verde, encha a caixa. No vermelho, corra entre os carros, venda tudo e volte antes de o sinal abrir.</p>
+      <div class="acoes"><a class="bt" href="#trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg><span data-i18n="ver">Ver o trailer</span></a><span class="breve" data-steam><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2.5M9.5 1.8h5"/></svg><span data-i18n="steam.soon">Em breve na Steam</span></span></div>
+    </div>
+  </div>
+  <picture>
+    <source media="(max-width:680px)" srcset="../assets/oa-rua-alta-640.webp 640w, ../assets/oa-rua-alta-900.webp 900w" sizes="100vw" width="900" height="1300">
+    <img src="../assets/oa-rua-1280.webp" srcset="../assets/oa-rua-1280.webp 1280w, ../assets/oa-rua-1920.webp 1920w" sizes="100vw" width="1920" height="1000" fetchpriority="high" alt="Avenida brasileira colorida com o sinal fechado: o Seu Semá, um semáforo de bigode, e os vendedores Nanda e Dinho com as caixas cheias" data-i18n-alt="hero.alt">
+  </picture>
+  <div class="fila" aria-hidden="true"><div class="wrap"><ul><li style="--i:0"><img src="../assets/oa-cleide-p.webp" width="222" height="300" alt=""></li><li style="--i:1"><img src="../assets/oa-bira-p.webp" width="222" height="300" alt=""></li><li style="--i:2"><img src="../assets/oa-keila-p.webp" width="222" height="300" alt=""></li><li style="--i:3"><img src="../assets/oa-leo-p.webp" width="222" height="300" alt=""></li><li style="--i:4"><img src="../assets/oa-julia-p.webp" width="222" height="300" alt=""></li><li style="--i:5"><img src="../assets/oa-zeca-p.webp" width="222" height="300" alt=""></li></ul></div></div>
+  <div class="wrap"><div class="acoes cel"><a class="bt" href="#trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg><span data-i18n="ver">Ver o trailer</span></a><span class="breve" data-steam><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2.5M9.5 1.8h5"/></svg><span data-i18n="steam.soon">Em breve na Steam</span></span></div></div>
+</section>
+
+<div class="calcada" aria-hidden="true"></div>
+
+<section class="filme raios" id="trailer" aria-labelledby="h-trailer">
+  <div class="wrap">
+    <div class="cab" style="--f:#06306a"><h2 class="faixa" id="h-trailer" data-i18n="tr.h">Um minuto de sinal fechado</h2></div>
+    <div class="tela">
+      <span class="fita2 a" aria-hidden="true"></span><span class="fita2 b" aria-hidden="true"></span>
+      <video id="filme" controls preload="none" playsinline width="1280" height="720" poster="../assets/oa-trailer-capa-pt.webp" src="../assets/oa-trailer-pt.mp4" aria-label="Trailer de Olha a Água!" data-i18n-aria="tr.aria"></video>
+      <button type="button" class="bt toca" id="toca" aria-label="Tocar o trailer, 1 minuto, com som" data-i18n-aria="tr.play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg></button>
+    </div>
+    <p class="legenda" data-i18n="tr.p">Tudo filmado dentro do próprio jogo. Tem música e efeitos, sem narração. O vídeo só baixa quando você aperta o botão.</p>
+  </div>
+</section>
+
+<div class="toldo" aria-hidden="true"></div>
+
+<section class="joga raios" id="como-se-joga" aria-labelledby="h-joga">
+  <div class="wrap">
+    <div class="cab">
+      <h2 class="tit" id="h-joga" data-i18n="j.h">Encha, venda, volte!</h2>
+      <p data-i18n="j.p">Você é vendedor ambulante num farol brasileiro. Quem manda na rua é o <b>Seu Semá</b>, o semáforo de bigode: ele abre, fecha e reclama.</p>
+    </div>
+    <ol class="passos">
+      <li class="papel fita"><h3><span class="luz" style="--l:var(--vd)">1</span><span data-i18n="j.1h">Encha no verde</span></h3><p data-i18n="j.1p">Com os carros passando, fique na calçada e escolha o que levar: água, picolé, guarda-chuva. A caixa é pequena, então olhe o que vem aí.</p></li>
+      <li class="papel fita"><h3><span class="luz" style="--l:var(--vm)">2</span><span data-i18n="j.2h">Venda no vermelho</span></h3><p data-i18n="j.2p">Fechou? Corra entre os carros e entregue o que cada balão pede. Venda atrás de venda dá embalo, e cada uma paga um pouco mais.</p></li>
+      <li class="papel fita"><h3><span class="luz" style="--l:#c26a00">3</span><span data-i18n="j.3h">Volte antes de abrir</span></h3><p data-i18n="j.3p">O tempo do sinal está na tela. Quando abre, os carros andam: quem ficou no caminho pode levar um tombo.</p></li>
+    </ol>
+
+    <div class="demo" id="demo" role="group" aria-labelledby="h-demo">
+      <div class="pista">
+        <div class="placar">
+          <div class="sinal"><span class="sr" data-i18n="d.tempo">Tempo do sinal, em segundos</span><b id="d-tempo">12</b></div>
+          <div class="caixa"><span data-i18n="d.vend">Vendido</span><b id="d-total">R$ 0</b></div>
+          <div class="emb" id="d-emb"><span data-i18n="d.emb">Embalo</span><b id="d-seq">x0</b></div>
+        </div>
+        <div class="rua" id="rua">
+          <img class="chao" src="../assets/oa-demo-rua.webp" width="1200" height="960" alt="" loading="lazy" draggable="false">
+          <img class="verde" src="../assets/oa-demo-verde.webp" alt="" loading="lazy" draggable="false">
+          <img class="vend" id="vend" src="../assets/oa-demo-vendedor.webp" alt="" loading="lazy" draggable="false">
+          <button type="button" class="volta" id="volta" data-i18n="d.volta">Voltar</button>
+          <div class="capa" id="capa"><button type="button" class="bt" id="comeca" data-i18n="d.fecha">Fechar o sinal</button></div>
+        </div>
+      </div>
+      <div class="papo">
+        <h3 id="h-demo" data-i18n="d.h">Um sinal para você</h3>
+        <div class="semafala"><img src="../assets/oa-sema.webp" width="480" height="480" alt="Seu Semá, o semáforo de bigode, chapéu de palha e óculos" data-i18n-alt="sema.alt" loading="lazy"><p id="fala" role="status" aria-live="polite"></p></div>
+        <p data-i18n="d.como">Clique nos carros que estão pedindo e volte para a calçada antes de abrir. No teclado: setas escolhem o carro, <b>Enter</b> vende.</p>
+        <label class="opc"><input type="checkbox" id="longo"><span data-i18n="d.longo">Quero um sinal mais comprido, de 40 segundos</span></label>
+        <ul class="tabela" aria-label="Tabela de preços" data-i18n-aria="d.tab"><li><img src="../assets/oa-ico-bala.webp" width="112" height="112" alt="" loading="lazy"><span class="sr" data-i18n="i.bala">Bala</span><b>R$ 3</b></li><li><img src="../assets/oa-ico-agua.webp" width="112" height="112" alt="" loading="lazy"><span class="sr" data-i18n="i.agua">Água</span><b>R$ 4</b></li><li><img src="../assets/oa-ico-picole.webp" width="112" height="112" alt="" loading="lazy"><span class="sr" data-i18n="i.picole">Picolé</span><b>R$ 7</b></li><li><img src="../assets/oa-ico-pano.webp" width="112" height="112" alt="" loading="lazy"><span class="sr" data-i18n="i.pano">Pano de prato</span><b>R$ 9</b></li><li><img src="../assets/oa-ico-oculos.webp" width="112" height="112" alt="" loading="lazy"><span class="sr" data-i18n="i.oculos">Óculos</span><b>R$ 18</b></li></ul>
+        <p class="nota" data-i18n="d.nota">Versão simplificada, feita para este site. No jogo a rua é em 3D, você anda com o seu vendedor e escolhe a mercadoria.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toldo" style="--t1:var(--az);--t2:var(--am)" aria-hidden="true"></div>
+
+<section class="dois raios" id="dois" aria-labelledby="h-dois">
+  <div class="wrap">
+    <div class="cab">
+      <h2 class="tit" id="h-dois" data-i18n="2.h">Jogue de dois!</h2>
+      <p data-i18n="2.p">No mesmo PC, na mesma rua, cada um na sua calçada.</p>
+    </div>
+    <figure class="quadro fita"><img src="../assets/oa-dois-800.webp" srcset="../assets/oa-dois-800.webp 800w, ../assets/oa-dois-1440.webp 1440w" sizes="(max-width:1080px) 92vw, 1014px" width="1440" height="810" data-lang-img alt="Partida de dois: cada jogador na sua calçada, com os carros parados no meio e pedidos nos balões" data-i18n-alt="2.alt" loading="lazy"></figure>
+    <ul class="modos">
+      <li class="papel"><h3 data-i18n="2.ah">Em dupla</h3><p data-i18n="2.ap">Cada um cuida de metade dos produtos. O freguês do seu lado quer um picolé, e o picolé está do outro? Ele <b>joga por cima dos carros</b>, você pega e entrega. As vendas somam para a mesma meta, que sobe a cada rodada.</p></li>
+      <li class="papel"><h3 data-i18n="2.bh">Um contra o outro</h3><p data-i18n="2.bp">Os dois começam de chinelo e disputam os mesmos fregueses. Entre uma rodada e outra, gaste o que ganhou em <b>roupa melhor ou sabotagem</b>: casca de banana, chiclete, buzina a ar.</p></li>
+      <li class="ou" aria-hidden="true" data-i18n="2.ou">ou</li>
+    </ul>
+    <ul class="juntos">
+      <li data-i18n="2.c1">Um teclado para os dois</li>
+      <li data-i18n="2.c2">Ou um controle para cada um</li>
+      <li class="teste" data-i18n="2.c3">O online pela Steam está em teste</li>
+    </ul>
+  </div>
+</section>
+
+<div class="calcada" aria-hidden="true"></div>
+
+<section class="lugares" id="mundos" aria-labelledby="h-mundos">
+  <div class="wrap">
+    <div class="cab">
+      <h2 class="faixa" id="h-mundos" data-i18n="w.h">Sete mundos, sete donos</h2>
+      <p data-i18n="w.p">Cada lugar tem o seu perigo e um vendedor que manda no pedaço. No fim do mundo, vocês dois disputam o ponto.</p>
+    </div>
+    <ol class="mundos">
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-avenida-560.webp" srcset="../assets/oa-mundo-avenida-560.webp 560w, ../assets/oa-mundo-avenida-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Avenida" data-i18n-alt="w.avenida.alt" loading="lazy"></figure>
+        <h3><span>1</span><span data-i18n="w.avenida">Avenida</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="11" cy="33" r="7"/><circle cx="37" cy="33" r="7"/><path d="M11 33l8-13h10l8 13M19 20l-3-6h-5M29 20l5-7h5"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.avenida.p">Motos cortam o corredor entre os carros. Elas buzinam antes, e encostado num carro você está seguro.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#e4002b"><img src="../assets/oa-rosto-keila.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Keila</dt><dd data-i18n="w.avenida.c">Arrastão: ela atende 3 clientes sem parar.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-orla-560.webp" srcset="../assets/oa-mundo-orla-560.webp 560w, ../assets/oa-mundo-orla-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Orla" data-i18n-alt="w.orla.alt" loading="lazy"></figure>
+        <h3><span>2</span><span data-i18n="w.orla">Orla</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 34c6 0 6-4 11-4s6 4 11 4 6-4 11-4 5 2 7 2M6 26c2-12 12-18 22-15-6 1-8 6-6 11"/><path d="M4 42c6 0 6-3 11-3s6 3 11 3 6-3 11-3 5 1 7 1"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.orla.p">A onda sobe de um lado e o pelotão de bicicletas passa do outro, ao mesmo tempo.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#7a4be0"><img src="../assets/oa-rosto-nanda.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Nanda</dt><dd data-i18n="w.orla.c">Rasante: ela cruza o seu corredor de patins.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-centro-560.webp" srcset="../assets/oa-mundo-centro-560.webp 560w, ../assets/oa-mundo-centro-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Centro" data-i18n-alt="w.centro.alt" loading="lazy"></figure>
+        <h3><span>3</span><span data-i18n="w.centro">Centro</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="11" width="30" height="25" rx="5"/><path d="M9 25h30M24 11v14M16 42l3-6M32 42l-3-6M17 5h14M24 5v6"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.centro.p">O bonde ocupa a faixa do meio, e o rapa corre atrás de quem corre. Quem anda, passa.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#f2b600"><img src="../assets/oa-rosto-zeca.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Zeca</dt><dd data-i18n="w.centro.c">Promoção: 3 clientes passam a querer o que ele tem na mão.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-feira-560.webp" srcset="../assets/oa-mundo-feira-560.webp 560w, ../assets/oa-mundo-feira-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Feira livre" data-i18n-alt="w.feira.alt" loading="lazy"></figure>
+        <h3><span>4</span><span data-i18n="w.feira">Feira livre</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="28" r="14"/><path d="M24 14c-3-4-7-4-10-3M24 14c3-4 7-4 10-3M24 14V7M17 27c0-4 2-6 5-7"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.feira.p">Barracas estreitam a rua, tem freguês a pé por todo lado e, de repente, guerra de tomate.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#ff7a2f"><img src="../assets/oa-rosto-cleide.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Cleide</dt><dd data-i18n="w.feira.c">Caixote: ela fecha a sua passagem por 8 segundos.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-pedagio-560.webp" srcset="../assets/oa-mundo-pedagio-560.webp 560w, ../assets/oa-mundo-pedagio-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Pedágio" data-i18n-alt="w.pedagio.alt" loading="lazy"></figure>
+        <h3><span>5</span><span data-i18n="w.pedagio">Pedágio</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 42V20M6 42h9M10 22l34-9M19 19.5l2 6M28 17l2 6M37 14.7l2 6"/><circle cx="10" cy="17" r="4"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.pedagio.p">Não tem semáforo: cada cancela abre na sua hora, e a fila anda quando quer.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#0d8c9c"><img src="../assets/oa-rosto-julia.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Júlia</dt><dd data-i18n="w.pedagio.c">Leilão: um cliente paga 4 vezes mais. Vence quem chegar primeiro.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-estadio-560.webp" srcset="../assets/oa-mundo-estadio-560.webp 560w, ../assets/oa-mundo-estadio-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Estádio" data-i18n-alt="w.estadio.alt" loading="lazy"></figure>
+        <h3><span>6</span><span data-i18n="w.estadio">Estádio</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 16l7.5 5.5-2.9 8.8h-9.2l-2.9-8.8zM24 16V7M31.5 21.5l8.3-3M28.6 30.3l5.2 7M19.4 30.3l-5.2 7M16.5 21.5l-8.3-3"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.estadio.p">A torcida empurra quem está no caminho, e quando sai gol todo mundo pede junto.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#6f9a12"><img src="../assets/oa-rosto-leo.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Léo</dt><dd data-i18n="w.estadio.c">Raça: se cair, ele levanta e corre ainda mais.</dd></div>
+        </dl>
+      </li>
+      <li class="mundo">
+        <figure><img src="../assets/oa-mundo-ladeira-560.webp" srcset="../assets/oa-mundo-ladeira-560.webp 560w, ../assets/oa-mundo-ladeira-960.webp 960w" sizes="(max-width:680px) 92vw, (max-width:1000px) 46vw, 560px" width="960" height="540" data-lang-img alt="Tela do jogo: Ladeira histórica" data-i18n-alt="w.ladeira.alt" loading="lazy"></figure>
+        <h3><span>7</span><span data-i18n="w.ladeira">Ladeira histórica</span></h3>
+        <dl>
+          <div class="perigo"><span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40h38L43 14zM14 30l5-3M24 23l5-3"/><circle cx="17" cy="19" r="5"/><path d="M10 25l-4 3"/></svg></span><dt data-i18n="w.danger">Perigo</dt><dd data-i18n="w.ladeira.p">Subir é lento, descer é rápido, e tudo que cai rola rua abaixo.</dd></div>
+          <div class="chefe"><span class="ic" style="--c:#0a8f4d"><img src="../assets/oa-rosto-bira.webp" width="192" height="192" alt="" loading="lazy"></span><dt><span data-i18n="w.boss">Chefe</span> · Seu Bira</dt><dd data-i18n="w.ladeira.c">Prosa: ele segura 2 clientes só na conversa.</dd></div>
+        </dl>
+      </li>
+    </ol>
+    <div class="reta"><b data-i18n="w.rh">E a reta final</b><p data-i18n="w.rp">Três fases de volta à avenida, com visita de todos os mundos, temporal e um apagão. São 45 ao todo. Quem junta estrelas ainda abre uma festa em cada mundo.</p></div>
+  </div>
+</section>
+
+<div class="toldo" style="--t1:var(--vm);--t2:#fffaf0" aria-hidden="true"></div>
+
+<section class="turma raios" id="vendedores" aria-labelledby="h-turma">
+  <div class="wrap">
+    <div class="cab" style="--f:#055c31">
+      <h2 class="faixa" id="h-turma" data-i18n="v.h">Oito vendedores, oito especiais</h2>
+      <p data-i18n="v.p">O traço é de boneco, mas todo mundo aqui é adulto: a idade está na etiqueta. O especial enche com as vendas, e um círculo no chão avisa o rival antes de pegar.</p>
+    </div>
+    <ul class="album">
+      <li class="fig" style="--c:#1c74e0">
+        <div class="foto"><img src="../assets/oa-dinho-1.webp" width="414" height="560" alt="Dinho, 24 anos, com a caixa de vender" data-i18n-alt="v.dinho.alt" loading="lazy"></div>
+        <h3>Dinho</h3><p class="idade">24 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.dinho.d">Faz de tudo</p>
+        <p class="esp"><b data-i18n="v.dinho.e">Água gelada</b><span data-i18n="v.dinho.x">Congela quem estiver perto e puxa 1 produto do isopor para a sua caixa.</span></p>
+      </li>
+      <li class="fig" style="--c:#e4002b">
+        <div class="foto"><img src="../assets/oa-keila-1.webp" width="414" height="560" alt="Keila, 26 anos, com a caixa de vender" data-i18n-alt="v.keila.alt" loading="lazy"></div>
+        <h3>Keila</h3><p class="idade">26 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.keila.d">Mão rápida</p>
+        <p class="esp"><b data-i18n="v.keila.e">Mão elétrica</b><span data-i18n="v.keila.x">Dá um choque em quem estiver perto. As 3 vendas seguintes saem na hora.</span></p>
+      </li>
+      <li class="fig" style="--c:#7a4be0">
+        <div class="foto"><img src="../assets/oa-nanda-1.webp" width="414" height="560" alt="Nanda, 19 anos, com a caixa de vender" data-i18n-alt="v.nanda.alt" loading="lazy"></div>
+        <h3>Nanda</h3><p class="idade">19 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.nanda.d">Pé ligeiro</p>
+        <p class="esp"><b data-i18n="v.nanda.e">Pé de vento</b><span data-i18n="v.nanda.x">Um redemoinho roda quem estiver perto, e ela dispara por um instante.</span></p>
+      </li>
+      <li class="fig" style="--c:#0a8f4d">
+        <div class="foto"><img src="../assets/oa-bira-1.webp" width="414" height="560" alt="Seu Bira, 62 anos, com a caixa de vender" data-i18n-alt="v.bira.alt" loading="lazy"></div>
+        <h3>Seu Bira</h3><p class="idade">62 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.bira.d">Boa prosa</p>
+        <p class="esp"><b data-i18n="v.bira.e">Conversa mole</b><span data-i18n="v.bira.x">Quem estiver perto cai no sono. As 2 vendas seguintes valem 25% mais.</span></p>
+      </li>
+      <li class="fig" style="--c:#ff7a2f">
+        <div class="foto"><img src="../assets/oa-cleide-1.webp" width="414" height="560" alt="Cleide, 48 anos, com a caixa de vender" data-i18n-alt="v.cleide.alt" loading="lazy"></div>
+        <h3>Cleide</h3><p class="idade">48 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.cleide.d">Braço forte</p>
+        <p class="esp"><b data-i18n="v.cleide.e">Chinelada</b><span data-i18n="v.cleide.x">Um chinelo gigante achata quem estiver perto. Ela fica protegida da próxima batida.</span></p>
+      </li>
+      <li class="fig" style="--c:#f2b600">
+        <div class="foto"><img src="../assets/oa-zeca-1.webp" width="414" height="560" alt="Zeca, 30 anos, com a caixa de vender" data-i18n-alt="v.zeca.alt" loading="lazy"></div>
+        <h3>Zeca</h3><p class="idade">30 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.zeca.d">Voz de rádio</p>
+        <p class="esp"><b data-i18n="v.zeca.e">Som na caixa</b><span data-i18n="v.zeca.x">Quem estiver perto não para de dançar, e a música chama 2 clientes a mais.</span></p>
+      </li>
+      <li class="fig" style="--c:#0d8c9c">
+        <div class="foto"><img src="../assets/oa-julia-1.webp" width="414" height="560" alt="Júlia, 21 anos, com a caixa de vender" data-i18n-alt="v.julia.alt" loading="lazy"></div>
+        <h3>Júlia</h3><p class="idade">21 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.julia.d">Boa de conta</p>
+        <p class="esp"><b data-i18n="v.julia.e">Conta de cabeça</b><span data-i18n="v.julia.x">Embaralha quem estiver perto com números. As 2 vendas seguintes valem 15% mais.</span></p>
+      </li>
+      <li class="fig" style="--c:#6f9a12">
+        <div class="foto"><img src="../assets/oa-leo-1.webp" width="414" height="560" alt="Léo, 22 anos, com a caixa de vender" data-i18n-alt="v.leo.alt" loading="lazy"></div>
+        <h3>Léo</h3><p class="idade">22 <small data-i18n="v.anos">anos</small></p>
+        <p class="dom" data-i18n="v.leo.d">Levanta rápido</p>
+        <p class="esp"><b data-i18n="v.leo.e">Bolada</b><span data-i18n="v.leo.x">Chuta uma bola em quem estiver perto e já sai embalado para a próxima venda.</span></p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<div class="toldo" style="--t1:var(--vd-dk);--t2:var(--cr)" aria-hidden="true"></div>
+
+<section class="gala raios" id="roupas" aria-labelledby="h-gala">
+  <div class="wrap">
+    <div class="cab">
+      <h2 class="tit" id="h-gala" data-i18n="g.h">De chinelo à gala</h2>
+      <p data-i18n="g.p">Todo mundo começa sem nada. O dinheiro das vendas vira roupa, e cada peça muda o jeito de jogar: correr mais, levar mais, gritar mais alto.</p>
+    </div>
+    <div class="quem" role="group" aria-label="Escolha quem vestir" data-i18n-aria="g.quem">
+      <button type="button" data-q="dinho" aria-pressed="true" style="--c:#1c74e0"><span><img src="../assets/oa-rosto-dinho.webp" width="192" height="192" alt="" loading="lazy"></span>Dinho</button><button type="button" data-q="keila" aria-pressed="false" style="--c:#e4002b"><span><img src="../assets/oa-rosto-keila.webp" width="192" height="192" alt="" loading="lazy"></span>Keila</button><button type="button" data-q="nanda" aria-pressed="false" style="--c:#7a4be0"><span><img src="../assets/oa-rosto-nanda.webp" width="192" height="192" alt="" loading="lazy"></span>Nanda</button><button type="button" data-q="bira" aria-pressed="false" style="--c:#0a8f4d"><span><img src="../assets/oa-rosto-bira.webp" width="192" height="192" alt="" loading="lazy"></span>Seu Bira</button><button type="button" data-q="cleide" aria-pressed="false" style="--c:#ff7a2f"><span><img src="../assets/oa-rosto-cleide.webp" width="192" height="192" alt="" loading="lazy"></span>Cleide</button><button type="button" data-q="zeca" aria-pressed="false" style="--c:#f2b600"><span><img src="../assets/oa-rosto-zeca.webp" width="192" height="192" alt="" loading="lazy"></span>Zeca</button><button type="button" data-q="julia" aria-pressed="false" style="--c:#0d8c9c"><span><img src="../assets/oa-rosto-julia.webp" width="192" height="192" alt="" loading="lazy"></span>Júlia</button><button type="button" data-q="leo" aria-pressed="false" style="--c:#6f9a12"><span><img src="../assets/oa-rosto-leo.webp" width="192" height="192" alt="" loading="lazy"></span>Léo</button>
+    </div>
+    <ol class="degraus">
+      <li><img src="../assets/oa-dinho-0.webp" width="414" height="560" alt="" data-n="0" loading="lazy"><div><h3 data-i18n="g.0h">De chinelo</h3><p data-i18n="g.0p">Roupa rasgada, caixa de papelão que leva 4 e pregão no gogó.</p></div></li>
+      <li><img src="../assets/oa-dinho-1.webp" width="414" height="560" alt="" data-n="1" loading="lazy"><div><h3 data-i18n="g.1h">Roupa nova</h3><p data-i18n="g.1p">Tênis de pano, boné da sorte, isopor que leva 6 e um cone para gritar.</p></div></li>
+      <li><img src="../assets/oa-dinho-2.webp" width="414" height="560" alt="" data-n="2" loading="lazy"><div><h3 data-i18n="g.2h">Uniforme</h3><p data-i18n="g.2p">Tênis de corrida, chapéu de palha, isopor grande que leva 8 e megafone.</p></div></li>
+      <li><img src="../assets/oa-dinho-3.webp" width="414" height="560" alt="" data-n="3" loading="lazy"><div><h3 data-i18n="g.3h">De gala</h3><p data-i18n="g.3p">Patins, traje de festa, chapéu guarda-sol, mochila térmica que leva 10 e caixa de som.</p></div></li>
+    </ol>
+    <div class="chao" aria-hidden="true"></div>
+    <p class="pe" data-i18n="g.pe">Calçado, roupa, cabeça, caixa e voz sobem separados: dá para sair de patins e calça rasgada.</p>
+  </div>
+</section>
+
+<div class="calcada" aria-hidden="true"></div>
+
+<section class="pe-esta" id="em-que-pe" aria-labelledby="h-pe">
+  <div class="wrap">
+    <div class="cab">
+      <h2 class="faixa" id="h-pe" data-i18n="p.h">Em que pé está</h2>
+      <p data-i18n="p.p">O jogo vai do começo ao fim e roda no PC com Windows. Agora é testar, polir e arrumar a barraca na Steam.</p>
+    </div>
+    <div class="listas">
+      <div class="papel fita" style="--sb:var(--vd)"><h3 data-i18n="p.ok">Pronto</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok1">Campanha inteira: 7 mundos e a reta final, 45 fases, um chefe por mundo</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok2">Um acontecimento próprio em cada fase, da 7 à 45</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok3">7 festas, partida rápida e avenida sem fim</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok4">8 vendedores, cada um com o seu especial</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok5">Dois jogadores no mesmo PC, em dupla ou um contra o outro</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok6">Português e inglês, teclado e controle</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6"/></svg><span data-i18n="ok7">Dez músicas e o som ambiente de cada lugar</span></li>
+        </ul></div>
+      <div class="papel fita"><h3 data-i18n="p.todo">Em andamento</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9l6 3.5"/><path d="M20.5 9.5A9 9 0 1 1 14.5 3.4"/></svg><span data-i18n="td1">Online pela Steam, em teste</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9l6 3.5"/><path d="M20.5 9.5A9 9 0 1 1 14.5 3.4"/></svg><span data-i18n="td2">Página do jogo na Steam</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9l6 3.5"/><path d="M20.5 9.5A9 9 0 1 1 14.5 3.4"/></svg><span data-i18n="td3">Vozes dos personagens</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9l6 3.5"/><path d="M20.5 9.5A9 9 0 1 1 14.5 3.4"/></svg><span data-i18n="td4">Teste com mais modelos de controle</span></li>
+        </ul></div>
+    </div>
+    <div class="varal"><h3 data-i18n="p.log">Marcos</h3>
+      <ol>
+        <li class="papel"><time datetime="2026-12-28">28/12/2026</time><span data-i18n="m1">Primeira versão guardada no histórico, já com os 7 mundos e as 45 fases.</span></li>
+        <li class="papel"><time datetime="2026-12-28">28/12/2026</time><span data-i18n="m2">Som ambiente de cada lugar e dez músicas gravadas.</span></li>
+        <li class="papel"><time datetime="2026-12-28">28/12/2026</time><span data-i18n="m3">Cada um dos 8 vendedores ganha um especial só seu.</span></li>
+        <li class="papel"><time datetime="2026-12-29">29/12/2026</time><span data-i18n="m4">Perigos dos dois lados da rua, cenários novos e o primeiro trailer.</span></li>
+        <li class="papel"><time datetime="2026-12-29">29/12/2026</time><span data-i18n="m5">O online pela Steam entra em teste.</span></li>
+        <li class="papel"><time datetime="2026-12-29">29/12/2026</time><span data-i18n="m6">Da fase 7 à 45, cada uma ganha um acontecimento próprio.</span></li>
+        <li class="papel"><time datetime="2026-12-30">30/12/2026</time><span data-i18n="m7">Revisão geral, com consertos na rua e no progresso salvo.</span></li>
+      </ol>
+    </div>
+    <p class="honesto" data-i18n="p.hon">Datas tiradas do histórico do projeto. O jogo começou antes: o histórico guardado é que começa em 28 de dezembro.</p>
+  </div>
+</section>
+
+<div class="toldo" style="--t1:var(--az);--t2:#fffaf0" aria-hidden="true"></div>
+
+<section class="fim raios" id="steam" aria-labelledby="h-fim">
+  <div class="wrap">
+    <img class="sm" src="../assets/oa-sema.webp" width="480" height="480" alt="" loading="lazy">
+    <h2 class="tit" id="h-fim" data-i18n="f.h">O sinal vai fechar!</h2>
+    <p data-i18n="f.p">Olha a Água! sai em breve na Steam, para PC com Windows.</p>
+    <div class="acoes"><span class="breve" data-steam><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><path d="M12 8.5V13l3 2.5M9.5 1.8h5"/></svg><span data-i18n="steam.soon">Em breve na Steam</span></span><a class="bt az" href="#trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg><span data-i18n="ver">Ver o trailer</span></a></div>
+    <p><span data-i18n="f.c">Quer falar com o estúdio?</span><br><a class="mail" href="mailto:gamedevm.ltda@gmail.com">gamedevm.ltda@gmail.com</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="../index.html?jogo=oa" data-back><img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM Game Development Studio, voltar ao início" data-i18n-alt="foot.alt" loading="lazy"></a>
+    <p><span data-i18n="foot.c">Contato:</span> <a href="mailto:gamedevm.ltda@gmail.com">gamedevm.ltda@gmail.com</a></p>
+    <p data-i18n="foot.p">© 2026 GDM Game Development Studio. Sem cookies e sem rastreamento.</p>
+  </div>
+</footer>
+
+<script>
+/* Quando a página da Steam existir, cole o endereço aqui. Vazio: aparece "Em breve na Steam", sem link. */
+var LINKS = { steam: "" };
+
+(function(){
+  "use strict";
+  var EN = {
+    "steam.soon":"Coming soon to Steam",
+    "steam.add":"Add to your wishlist",
+    "w.boss":"Boss",
+    "skip":"Skip to content",
+    "back":"◂ Back to the studio",
+    "tag":"PC · Coming soon to Steam",
+    "lead":"On green, fill your box. On red, dash between the cars, sell everything and get back before the light changes.",
+    "ver":"Watch the trailer",
+    "hero.alt":"A colorful Brazilian avenue at a red light: Seu Semá, a traffic light with a mustache, and the vendors Nanda and Dinho with full boxes",
+    "tr.h":"One minute of red light",
+    "tr.aria":"Olha a Água! trailer",
+    "tr.play":"Play the trailer, 1 minute, with sound",
+    "tr.p":"All filmed inside the game itself. Music and sound effects, no narration. The video only downloads when you press play.",
+    "j.h":"Fill up, sell, get back!",
+    "j.p":"You are a street vendor at a Brazilian traffic light. The street belongs to <b>Seu Semá</b>, the light with a mustache: he turns green, turns red and complains about both.",
+    "j.1h":"Fill up on green",
+    "j.1p":"While traffic flows, stay on the sidewalk and choose what to carry: water, popsicles, umbrellas. The box is small, so check what is coming up.",
+    "j.2h":"Sell on red",
+    "j.2p":"Red light? Run between the cars and hand over what each bubble asks for. Back-to-back sales build a streak, and each one pays a little more.",
+    "j.3h":"Get back before it opens",
+    "j.3p":"The light’s countdown is on screen. When it turns green the cars move, and anyone in the way can end up on the ground.",
+    "d.vend":"Sold",
+    "d.emb":"Streak",
+    "d.h":"One red light, just for you",
+    "sema.alt":"Seu Semá, the traffic light with a mustache, straw hat and glasses",
+    "d.tab":"Price list",
+    "i.bala":"Candy",
+    "i.agua":"Water",
+    "i.picole":"Popsicle",
+    "i.pano":"Dish towel",
+    "i.oculos":"Sunglasses",
+    "2.h":"Bring a friend!",
+    "2.p":"Same PC, same street, one sidewalk each.",
+    "2.alt":"Two-player match: one player on each sidewalk, cars stopped in between and orders in bubbles",
+    "2.ah":"Co-op",
+    "2.ap":"Each of you handles half the goods. A customer on your side wants a popsicle and the popsicles are across the street? Your partner <b>throws one over the cars</b>, you catch it and deliver. Sales add up to a shared goal that rises every round.",
+    "2.bh":"Head to head",
+    "2.bp":"You both start in flip-flops and fight over the same customers. Between rounds, spend your earnings on <b>better gear or sabotage</b>: banana peels, chewing gum, an air horn.",
+    "2.c1":"One keyboard, shared",
+    "2.c2":"Or a gamepad each",
+    "2.c3":"Online through Steam is in testing",
+    "w.h":"Seven worlds, seven owners",
+    "w.p":"Every place has its own danger and a vendor who runs it. At the end of each world, the two of you duel for the spot.",
+    "w.avenida.alt":"In-game screen: The Avenue",
+    "w.avenida":"The Avenue",
+    "w.danger":"Danger",
+    "w.avenida.p":"Motorbikes slice between the lanes. They honk first, and hugging a car keeps you safe.",
+    "w.avenida.c":"Clean Sweep: she serves 3 customers in a row.",
+    "w.orla.alt":"In-game screen: The Beachfront",
+    "w.orla":"The Beachfront",
+    "w.orla.p":"The wave rolls up one side while a pack of bikes rides down the other, at the same time.",
+    "w.orla.c":"Skate Dash: she tears down your lane on skates.",
+    "w.centro.alt":"In-game screen: Downtown",
+    "w.centro":"Downtown",
+    "w.centro.p":"The tram takes the middle lane, and the inspectors chase anyone who runs. Walk and they let you pass.",
+    "w.centro.c":"Flash Sale: 3 customers suddenly want what he is holding.",
+    "w.feira.alt":"In-game screen: Street Market",
+    "w.feira":"Street Market",
+    "w.feira.p":"Stalls squeeze the street, there are shoppers on foot everywhere and, out of nowhere, a tomato fight.",
+    "w.feira.c":"Crate Drop: she blocks your way for 8 seconds.",
+    "w.pedagio.alt":"In-game screen: Toll Plaza",
+    "w.pedagio":"Toll Plaza",
+    "w.pedagio.p":"No traffic light here: each barrier opens in its own time, and the line moves when it wants.",
+    "w.pedagio.c":"Auction: one customer pays 4 times more. First one there wins.",
+    "w.estadio.alt":"In-game screen: The Stadium",
+    "w.estadio":"The Stadium",
+    "w.estadio.p":"The crowd shoves whoever is in the way, and when a goal goes in everybody orders at once.",
+    "w.estadio.c":"True Grit: knock him down and he gets up running even faster.",
+    "w.ladeira.alt":"In-game screen: Old Town Hill",
+    "w.ladeira":"Old Town Hill",
+    "w.ladeira.p":"Climbing is slow, coming down is fast, and anything you drop rolls away downhill.",
+    "w.ladeira.c":"Small Talk: he holds 2 customers with chatter alone.",
+    "w.rh":"And the final stretch",
+    "w.rp":"Three stages back on the avenue, with guests from every world, a storm and a blackout. That makes 45 in all. Collect stars and you also unlock a party in every world.",
+    "v.h":"Eight vendors, eight specials",
+    "v.p":"They are drawn like toys, but everyone here is an adult: check the age on the label. Specials charge up as you sell, and a circle on the ground warns your rival before they hit.",
+    "v.dinho.alt":"Dinho, 24 years old, carrying a selling box",
+    "v.dinho.d":"Jack of all trades",
+    "v.dinho.e":"Ice-cold water",
+    "v.dinho.x":"Freezes anyone nearby and pulls 1 item from the cooler into your box.",
+    "v.anos":"yrs",
+    "v.keila.alt":"Keila, 26 years old, carrying a selling box",
+    "v.keila.d":"Quick hands",
+    "v.keila.e":"Electric hand",
+    "v.keila.x":"Shocks anyone nearby. Your next 3 sales are instant.",
+    "v.nanda.alt":"Nanda, 19 years old, carrying a selling box",
+    "v.nanda.d":"Light feet",
+    "v.nanda.e":"Whirlwind",
+    "v.nanda.x":"A twister spins anyone nearby, and she gets a short burst of speed.",
+    "v.bira.alt":"Seu Bira, 62 years old, carrying a selling box",
+    "v.bira.d":"Smooth talker",
+    "v.bira.e":"Sleepy talk",
+    "v.bira.x":"Anyone nearby falls asleep. Your next 2 sales pay 25% more.",
+    "v.cleide.alt":"Cleide, 48 years old, carrying a selling box",
+    "v.cleide.d":"Strong arms",
+    "v.cleide.e":"Flip-flop smash",
+    "v.cleide.x":"A giant flip-flop flattens anyone nearby. She is shielded from the next hit.",
+    "v.zeca.alt":"Zeca, 30 years old, carrying a selling box",
+    "v.zeca.d":"Radio voice",
+    "v.zeca.e":"Drop the beat",
+    "v.zeca.x":"Anyone nearby can’t stop dancing, and the music calls 2 more customers.",
+    "v.julia.alt":"Júlia, 21 years old, carrying a selling box",
+    "v.julia.d":"Good with numbers",
+    "v.julia.e":"Mental math",
+    "v.julia.x":"Scrambles anyone nearby with numbers. Your next 2 sales pay 15% more.",
+    "v.leo.alt":"Léo, 22 years old, carrying a selling box",
+    "v.leo.d":"Bounces back",
+    "v.leo.e":"Power shot",
+    "v.leo.x":"Kicks a ball at anyone nearby and heads into the next sale on a streak.",
+    "g.h":"From flip-flops to finery",
+    "g.p":"Everyone starts with nothing. Sales turn into clothes, and every piece changes how you play: run faster, carry more, shout louder.",
+    "g.quem":"Choose who to dress up",
+    "g.0h":"In flip-flops",
+    "g.0p":"Ragged clothes, a cardboard box that holds 4 and a bare-throat sales pitch.",
+    "g.1h":"New clothes",
+    "g.1p":"Canvas shoes, a lucky cap, a cooler that holds 6 and a paper cone to shout through.",
+    "g.2h":"In uniform",
+    "g.2p":"Running shoes, a straw hat, a big cooler that holds 8 and a megaphone.",
+    "g.3h":"Dressed to the nines",
+    "g.3p":"Roller skates, a party outfit, a parasol hat, a thermal backpack that holds 10 and a speaker.",
+    "g.pe":"Shoes, clothes, headgear, box and voice level up separately: roller skates with torn trousers is a perfectly good look.",
+    "p.h":"Where it stands",
+    "p.p":"The game plays from start to finish on Windows PC. What is left is testing, polishing and setting up the stall on Steam.",
+    "p.ok":"Done",
+    "ok1":"Full campaign: 7 worlds and the final stretch, 45 stages, one boss per world",
+    "ok2":"A one-of-a-kind event in every stage from 7 to 45",
+    "ok3":"7 parties, quick match and an endless avenue",
+    "ok4":"8 vendors, each with their own special",
+    "ok5":"Two players on the same PC, co-op or head to head",
+    "ok6":"Portuguese and English, keyboard and gamepad",
+    "ok7":"Ten songs and ambient sound for every place",
+    "p.todo":"In progress",
+    "td1":"Online through Steam, in testing",
+    "td2":"The game’s Steam page",
+    "td3":"Character voices",
+    "td4":"Testing with more gamepad models",
+    "p.log":"Milestones",
+    "m1":"First version saved to the project history, already with all 7 worlds and 45 stages.",
+    "m2":"Ambient sound for every place and ten recorded songs.",
+    "m3":"Each of the 8 vendors gets a special of their own.",
+    "m4":"Hazards on both sides of the street, new scenery and the first trailer.",
+    "m5":"Online through Steam goes into testing.",
+    "m6":"Every stage from 7 to 45 gets an event of its own.",
+    "m7":"Full review, with fixes to the street and to saved progress.",
+    "p.hon":"Dates taken from the project history. The game started earlier: it is the saved history that begins on December 28.",
+    "f.h":"Red light ahead!",
+    "f.p":"Olha a Água! is coming soon to Steam, for Windows PC.",
+    "f.c":"Want to talk to the studio?",
+    "foot.alt":"GDM Game Development Studio, back to home",
+    "foot.c":"Contact:",
+    "foot.p":"© 2026 GDM Game Development Studio. No cookies, no tracking.",
+    "d.tempo":"Light countdown, in seconds",
+    "d.volta":"Go back",
+    "d.fecha":"Turn it red",
+    "d.como":"Click the cars that are asking and get back to the sidewalk before it turns green. On the keyboard: arrows pick a car, <b>Enter</b> sells.",
+    "d.longo":"I want a longer light, 40 seconds",
+    "d.nota":"Simplified version made for this site. In the game the street is in 3D, you walk your vendor around and choose the goods.",
+    "2.ou":"or"
+  };
+  var TITLE = {pt:document.title, en:"Olha a Água! · GDM Game Development Studio"};
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function(id){ return document.getElementById(id); };
+  var todos = function(s, f){ [].forEach.call(document.querySelectorAll(s), f); };
+
+  /* botão da Steam: só vira link com um endereço da própria loja */
+  if (/^https:\/\/store\.steampowered\.com\//.test(LINKS.steam)) todos("[data-steam]", function(e){
+    var a = document.createElement("a");
+    a.className = "bt vd"; a.href = LINKS.steam; a.rel = "noopener";
+    a.innerHTML = '<span data-i18n="steam.add">Adicionar à lista de desejos</span>';
+    e.replaceWith(a);
+  });
+
+  /* ---------- idioma ---------- */
+  var lang = "pt", store = [];
+  todos("[data-i18n]", function(el){ store.push([el,"html",el.innerHTML,el.getAttribute("data-i18n")]); });
+  todos("[data-i18n-alt]", function(el){ store.push([el,"alt",el.alt,el.getAttribute("data-i18n-alt")]); });
+  todos("[data-i18n-aria]", function(el){ store.push([el,"aria",el.getAttribute("aria-label"),el.getAttribute("data-i18n-aria")]); });
+  function t(pt, en){ return lang === "en" ? en : pt; }
+  function setLang(l){
+    var mudou = l !== lang; lang = l;
+    store.forEach(function(s){
+      var v = l === "en" && EN[s[3]] !== undefined ? EN[s[3]] : s[2];
+      if (s[1] === "html") s[0].innerHTML = v; else if (s[1] === "alt") s[0].alt = v; else s[0].setAttribute("aria-label", v);
+    });
+    document.documentElement.lang = l === "en" ? "en" : "pt-BR";
+    document.title = TITLE[l];
+    todos(".lang button", function(b){ b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    todos("a[data-back]", function(a){ a.href = "../index.html?jogo=oa" + (l === "en" ? "&lang=en" : ""); });
+    /* telas com letreiro dentro: cada idioma tem a sua */
+    todos("[data-lang-img]", function(i){
+      var f = function(s){ s = s.replace(/-en-(\d+)\.webp/g, "-$1.webp"); return l === "en" ? s.replace(/-(\d+)\.webp/g, "-en-$1.webp") : s; };
+      var a = i.getAttribute("srcset"), b = f(a);
+      if (a !== b) { i.setAttribute("srcset", b); i.setAttribute("src", f(i.getAttribute("src"))); }
+    });
+    if (mudou) {
+      filme.pause();
+      filme.poster = "../assets/oa-trailer-capa-" + l + ".webp";
+      filme.src = "../assets/oa-trailer-" + l + ".mp4";
+      toca.hidden = false;
+    }
+    try { history.replaceState(null, "", (l === "en" ? "?lang=en" : location.pathname) + location.hash); } catch(e) {}
+    veste(); fala(); rotulos(); placar();
+  }
+
+  /* ---------- trailer: só baixa e só toca quando a pessoa pede ---------- */
+  var filme = $("filme"), toca = $("toca");
+  toca.addEventListener("click", function(){ toca.hidden = true; var p = filme.play(); if (p && p.catch) p.catch(function(){ toca.hidden = false; }); filme.focus({preventScroll:true}); });
+  filme.addEventListener("play", function(){ toca.hidden = true; });
+  filme.addEventListener("ended", function(){ toca.hidden = false; });
+
+  /* ---------- de chinelo à gala ---------- */
+  var NOMES = {"dinho": "Dinho", "keila": "Keila", "nanda": "Nanda", "bira": "Seu Bira", "cleide": "Cleide", "zeca": "Zeca", "julia": "Júlia", "leo": "Léo"}, quem = "dinho";
+  var DEGRAU = [["de chinelo e roupa rasgada","in flip-flops and ragged clothes"],["de roupa nova","in new clothes"],["de uniforme","in uniform"],["de gala, de patins e chapéu guarda-sol","in party clothes, roller skates and a parasol hat"]];
+  function veste(){
+    todos(".degraus img", function(i){
+      var n = +i.dataset.n, u = "../assets/oa-" + quem + "-" + n + ".webp";
+      if (i.getAttribute("src") !== u) i.src = u;
+      i.alt = NOMES[quem] + " " + DEGRAU[n][lang === "en" ? 1 : 0];
+    });
+  }
+  todos(".quem button", function(b){ b.addEventListener("click", function(){
+    quem = b.dataset.q;
+    todos(".quem button", function(o){ o.setAttribute("aria-pressed", String(o === b)); });
+    veste();
+  }); });
+
+  /* ---------- minidemonstração: um sinal vermelho ----------
+     As posições (em % da rua) foram medidas na própria cena do jogo: b = caixa do carro, t = teto, p = onde o vendedor encosta, k = tamanho de longe. */
+  var CARROS = [{b:[16.25,50.94,15.75,26.98],t:[23.8,57.94],p:[33.85,72.98],k:0.999,f:0,i:0},{b:[22.92,32.19,11.5,15.83],t:[28.54,33.27],p:[36.19,44.67],k:0.988,f:0,i:1},{b:[26.17,9.38,11.0,16.67],t:[31.86,12.08],p:[38.69,23.75],k:0.936,f:0,i:2},{b:[32.58,43.96,18.5,33.54],t:[44.33,52.97],p:[54.2,72.48],k:1.0,f:1,i:0},{b:[38.08,20.94,12.42,20.83],t:[45.59,25.12],p:[52.98,39.19],k:0.978,f:1,i:1},{b:[40.25,0.73,10.17,15.52],t:[46.43,2.79],p:[52.42,14.49],k:0.9,f:1,i:2},{b:[54.5,51.46,16.33,26.56],t:[64.45,58.02],p:[73.38,72.77],k:1.0,f:2,i:0},{b:[51.92,22.08,15.25,22.29],t:[61.78,26.97],p:[69.27,41.73],k:0.985,f:2,i:1},{b:[52.83,6.35,10.92,13.85],t:[59.66,6.71],p:[65.55,18.26],k:0.915,f:2,i:2}], VERDE = [82.833, 32.396, 9.333];
+  /* preços e embalo iguais aos do jogo: cada venda seguida paga 6% a mais */
+  var ITENS = {agua:["água","a water",4], bala:["bala","candy",3], picole:["picolé","a popsicle",7], pano:["pano de prato","a dish towel",9], oculos:["óculos","sunglasses",18]};
+  var SORTE = ["agua","agua","agua","picole","picole","bala","pano","oculos"];
+  var VENDI = {agua:["Água vendida","Water sold"], bala:["Bala vendida","Candy sold"], picole:["Picolé vendido","Popsicle sold"], pano:["Pano vendido","Dish towel sold"], oculos:["Óculos vendidos","Sunglasses sold"]};
+  var FAIXA = [["faixa da esquerda","left lane"],["faixa do meio","middle lane"],["faixa da direita","right lane"]];
+  var demo = $("demo"), rua = $("rua"), vend = $("vend"), falaEl = $("fala"), volta = $("volta"), capa = $("capa"), comeca = $("comeca");
+  var est = "parado", resta = 0, total = 0, vendas = 0, seq = 0, maior = 0, filaP = [], ocupado = false, lugar = "casa", ultimo = 0, relogio = 0, espera = [], ultFala = null, teclado = false;
+  var CASA = {p:[85.24,92.17], k:.974};
+  rua.style.setProperty("--vx", VERDE[0] + "%"); rua.style.setProperty("--vy", VERDE[1] + "%"); rua.style.setProperty("--vw", VERDE[2] + "%");
+  CARROS.forEach(function(c, n){
+    var im = document.createElement("img");
+    im.className = "car"; im.alt = ""; im.src = "../assets/oa-demo-carro" + n + ".webp"; im.draggable = false; im.loading = "lazy";
+    var z = (3 - c.i) * 20;
+    [["--x",c.b[0]+"%"],["--y",c.b[1]+"%"],["--w",c.b[2]+"%"],["--z",z],["--d",(c.i*.09+c.f*.05)+"s"],["--sx",((1-c.f)*30+20)+"%"],["--sy",(-150-c.i*30)+"%"]].forEach(function(v){ im.style.setProperty(v[0], v[1]); });
+    rua.insertBefore(im, vend);
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "freg"; b.innerHTML = '<i><img src="../assets/oa-ico-agua.webp" alt=""></i>';
+    /* o balão nunca sai da rua, nem nos carros lá do fundo */
+    [["--x",c.b[0]+"%"],["--y",c.b[1]+"%"],["--w",c.b[2]+"%"],["--h",c.b[3]+"%"],["--zz",90+(3-c.i)],["--bx",((c.t[0]-c.b[0])/c.b[2]*100)+"%"],["--by",((Math.max(c.t[1],11)-c.b[1])/c.b[3]*100)+"%"]].forEach(function(v){ b.style.setProperty(v[0], v[1]); });
+    rua.insertBefore(b, volta);
+    c.el = b; c.bal = b.querySelector("img"); c.item = null; c.zv = z + 8;
+    b.addEventListener("click", function(){ pede(c); });
+  });
+  todos(".freg", function(b){ b.disabled = false; b.tabIndex = -1; });
+
+  function real(n){ return "R$ " + n; }
+  function fala(pt, en){ if (pt) ultFala = [pt, en]; falaEl.textContent = t(ultFala[0], ultFala[1]); }
+  function placar(){
+    $("d-tempo").textContent = Math.max(0, Math.ceil(resta));
+    $("d-total").textContent = real(total);
+    $("d-seq").textContent = "x" + seq; $("d-emb").classList.toggle("on", seq > 1);
+  }
+  function rotulos(){
+    CARROS.forEach(function(c, n){
+      var quer = est === "fechado" && c.item && !c.naFila;
+      c.el.classList.toggle("quer", !!(est === "fechado" && c.item)); c.el.classList.toggle("fila-ok", !!c.naFila);
+      c.el.tabIndex = quer ? 0 : -1; c.el.setAttribute("aria-disabled", String(!quer));
+      c.el.setAttribute("aria-label", t("Carro da ", "Car in the ") + t(FAIXA[c.f][0], FAIXA[c.f][1]) + (c.item ? t(": quer ", ": wants ") + t(ITENS[c.item][0], ITENS[c.item][1]) + ", " + real(ITENS[c.item][2]) : t(": não quer nada agora", ": wants nothing right now")));
+    });
+    volta.tabIndex = est === "fechado" ? 0 : -1;
+  }
+  function depois(ms, f){ espera.push(setTimeout(f, ms)); }
+  function novoPedido(){
+    if (est !== "fechado") return;
+    var livres = CARROS.filter(function(c){ return !c.item && !c.descansa; }), pedindo = CARROS.filter(function(c){ return c.item; }).length;
+    if (!livres.length || pedindo >= 5) return;
+    var c = livres[Math.floor(Math.random() * livres.length)];
+    c.item = SORTE[Math.floor(Math.random() * SORTE.length)]; c.bal.src = "../assets/oa-ico-" + c.item + ".webp"; rotulos();
+  }
+  function perto(x, y, dx, dy){ /* o pedido mais perto, de preferência na direção da seta */
+    var melhor = null, nota = 1e9;
+    CARROS.forEach(function(c){
+      if (!c.item || c.naFila) return;
+      var a = c.t[0] - x, b = c.t[1] - y, d = Math.hypot(a, b);
+      if (dx || dy) { var ao = a * dx + b * dy; if (ao <= 1) return; d = d + Math.abs(a * dy - b * dx) * 1.6; }
+      if (d < nota) { nota = d; melhor = c; }
+    });
+    return melhor;
+  }
+  function anda(p, k, z, fim){
+    var x = parseFloat(vend.style.left) || CASA.p[0], y = parseFloat(vend.style.top) || CASA.p[1];
+    var ms = Math.max(170, Math.min(520, Math.hypot(p[0] - x, (p[1] - y) * .8) * 11));
+    vend.style.setProperty("--t", ms / 1000 + "s"); vend.style.setProperty("--e", k);
+    vend.style.left = p[0] + "%"; vend.style.top = p[1] + "%"; vend.style.zIndex = z; vend.classList.add("anda");
+    depois(ms, function(){ vend.classList.remove("anda"); fim(); });
+  }
+  function pede(c){
+    if (est !== "fechado" || !c.item || c.naFila || filaP.length > 3) return;
+    c.naFila = true; filaP.push(c); rotulos(); segue();
+    if (document.activeElement === c.el && teclado) { var n = perto(c.t[0], c.t[1]); if (n) n.el.focus({preventScroll:true}); }
+  }
+  function segue(){
+    if (ocupado || est !== "fechado" || !filaP.length) return;
+    var c = filaP.shift(); ocupado = true; lugar = "rua";
+    if (c === "casa") { anda(CASA.p, CASA.k, 80, function(){ ocupado = false; lugar = "casa"; if (est === "fechado") fala("Na calçada, seguro. Se der tempo, vende mais!", "Safe on the sidewalk. If there is time, sell some more!"); segue(); }); return; }
+    anda(c.p, c.k, c.zv, function(){
+      depois(170, function(){
+        ocupado = false; c.naFila = false;
+        if (est !== "fechado") return;
+        seq++; vendas++; maior = Math.max(maior, seq);
+        var v = Math.round(ITENS[c.item][2] * (1 + .06 * Math.min(7, seq - 1))); total += v;
+        var e = document.createElement("span"); e.className = "pop"; e.textContent = "+" + real(v);
+        e.style.setProperty("--x", c.t[0] + "%"); e.style.setProperty("--y", Math.max(16, c.t[1]) + "%"); rua.appendChild(e); setTimeout(function(){ e.remove(); }, 1000);
+        fala(VENDI[c.item][0] + ": " + real(v) + ".", VENDI[c.item][1] + ": " + real(v) + ".");
+        c.item = null; c.descansa = true; depois(1300, function(){ c.descansa = false; }); depois(420, novoPedido);
+        rotulos(); placar(); segue();
+      });
+    });
+  }
+  function grito(pt, en, cls){
+    todos(".grito", function(g){ g.remove(); });
+    var g = document.createElement("div"); g.className = "grito " + (cls || ""); g.setAttribute("aria-hidden", "true"); g.textContent = t(pt, en); rua.appendChild(g); setTimeout(function(){ g.remove(); }, 1150);
+  }
+  function abreFecha(){
+    if (est === "fechado") return;
+    espera.forEach(clearTimeout); espera = []; est = "fechado"; resta = $("longo").checked ? 40 : 12;
+    total = vendas = seq = maior = 0; filaP = []; ocupado = false; lugar = "casa";
+    CARROS.forEach(function(c){ c.item = null; c.naFila = false; c.descansa = false; });
+    vend.style.left = CASA.p[0] + "%"; vend.style.top = CASA.p[1] + "%"; vend.style.zIndex = 80; vend.style.setProperty("--e", CASA.k);
+    capa.hidden = true; rua.classList.remove("sai"); demo.classList.remove("acaba"); void rua.offsetWidth; demo.classList.add("fechado");
+    fala("Fechei! Corre que são " + resta + " segundos!", "Red light! Go, you have " + resta + " seconds!"); placar(); rotulos(); grito("Fechou! Vende!", "Red! Go sell!");
+    depois(reduce ? 60 : 720, function(){ for (var n = 0; n < 5; n++) novoPedido(); if (teclado) { var c = perto(50, 60); if (c) c.el.focus({preventScroll:true}); } });
+    ultimo = performance.now(); clearInterval(relogio); relogio = setInterval(passo, 100);
+  }
+  function passo(){
+    var ag = performance.now(), dt = Math.min(.25, (ag - ultimo) / 1000), antes = resta; ultimo = ag; resta -= dt;
+    if (antes > 3.5 && resta <= 3.5) { demo.classList.add("acaba"); fala("Vou abrir! Volta para a calçada!", "I'm about to turn green! Back to the sidewalk!"); }
+    if (Math.random() < dt * .9) novoPedido();
+    placar(); if (resta <= 0) fim();
+  }
+  function fim(){
+    clearInterval(relogio); est = "fim"; var salvo = lugar === "casa";
+    espera.forEach(clearTimeout); espera = [];
+    demo.classList.remove("fechado", "acaba"); rua.classList.add("sai"); CARROS.forEach(function(c){ c.item = null; c.naFila = false; }); rotulos();
+    resta = 0; placar(); grito("Abriu! Volta!", "Green! Get back!", "v"); var dentro = rua.contains(document.activeElement);
+    anda(CASA.p, CASA.k, 80, function(){ lugar = "casa"; });
+    depois(reduce ? 200 : 1250, function(){
+      var fr = salvo ? t("Voltou a tempo. O Seu Semá aprovou!", "Back in time. Seu Semá approves!") : t("Mas o sinal abriu com você na rua. No jogo, isso costuma dar em tombo.", "But the light changed while you were still out there. In the game, that usually means a tumble.");
+      capa.innerHTML = '<div class="conta papel"><small></small><strong></strong><p></p><button type="button" class="bt"></button></div>';
+      capa.querySelector("small").textContent = t("Você vendeu", "You sold"); capa.querySelector("strong").textContent = real(total);
+      capa.querySelector("p").textContent = vendas + (vendas === 1 ? t(" venda", " sale") : t(" vendas", " sales")) + (maior > 1 ? t(", embalo de ", ", streak of ") + maior : "") + ". " + (vendas ? fr : t("Na próxima, clique nos balões.", "Next time, click the bubbles."));
+      var b = capa.querySelector("button"); b.textContent = t("Fechar de novo", "Turn it red again"); b.addEventListener("click", abreFecha);
+      capa.hidden = false; if (dentro || teclado) b.focus({preventScroll:true});
+      ultFala = ["Sinal aberto. Você vendeu " + real(total) + (salvo ? " e voltou a tempo!" : "."), "Green light. You sold " + real(total) + (salvo ? " and got back in time!" : ".")]; fala();
+    });
+  }
+  comeca.addEventListener("click", abreFecha);
+  volta.addEventListener("click", function(){ if (est !== "fechado") return; filaP.forEach(function(c){ if (c !== "casa") c.naFila = false; }); filaP = ["casa"]; rotulos(); segue(); });
+  document.addEventListener("pointerdown", function(){ teclado = false; }, true);
+  document.addEventListener("keydown", function(e){ if (e.key === "Tab" || e.key === "Enter" || e.key === " " || /^Arrow/.test(e.key)) teclado = true; }, true);
+  rua.addEventListener("keydown", function(e){
+    var d = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[e.key];
+    if (!d || est !== "fechado") return;
+    e.preventDefault();
+    var de = CARROS.filter(function(c){ return c.el === document.activeElement; })[0], x = de ? de.t[0] : 90, y = de ? de.t[1] : 72;
+    var c = perto(x, y, d[0], d[1]);
+    if (c) c.el.focus({preventScroll:true}); else if (d[0] > 0 || d[1] > 0) volta.focus({preventScroll:true});
+  });
+  ultFala = ["Tô verde. Aperte “Fechar o sinal” e veja quanto você vende.", "I'm green. Press “Turn it red” and see how much you can sell."];
+  vend.style.left = CASA.p[0] + "%"; vend.style.top = CASA.p[1] + "%"; vend.style.setProperty("--e", CASA.k);
+  resta = 12;
+
+  todos(".lang button", function(b){ b.addEventListener("click", function(){ setLang(b.dataset.lang); }); });
+  if (/[?&]lang=en\b/.test(location.search)) setLang("en"); else { veste(); fala(); rotulos(); placar(); }
+
+  /* ?demo=1 deixa o sinal fechado e vende sozinho (usado nas capturas) */
+  if (/[?&]demo=1\b/.test(location.search)) { abreFecha(); [900, 1500, 2100, 2700].forEach(function(ms){ setTimeout(function(){ var c = perto(50, 50); if (c) pede(c); }, ms); }); }
+})();
+</script>
+</body>
+</html>
