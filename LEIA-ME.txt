@@ -5,8 +5,12 @@ Esta pasta é o site completo. Não precisa instalar nada nem compilar (HTML, CS
 - index.html            = página do estúdio: "SELECIONE O JOGO", diário de desenvolvimento, sobre, contato
 - caramelo/index.html   = página do jogo Caramelo e os Lendários (em desenvolvimento)
 - lumeeiro/index.html   = página do jogo Lumeeiro (em desenvolvimento, só para PC)
+- olha-a-agua/index.html = página do jogo Olha a Água! (PC, em breve na Steam)
 - assets/               = imagens (webp), ícones, imagens de compartilhamento (og-*.jpg) e fontes
-- assets/fonts/         = fontes do kit do Chrome Dynasty e do Lumeeiro (Young Serif e Figtree) (licença SIL OFL, arquivos -OFL.txt ao lado)
+- assets/fonts/         = fontes do kit do Chrome Dynasty, do Lumeeiro (Young Serif e Figtree) e do Olha a Água!
+                          (Knewave e Barlow Condensed), todas com licença SIL OFL (arquivos -OFL.txt ao lado)
+- assets/oa-*           = artes do Olha a Água!, todas tiradas do próprio jogo; as que têm -en- são as telas em inglês
+- assets/oa-trailer-*   = o trailer em 1280x720, um vídeo por idioma (cerca de 15 MB cada; só baixa quando a pessoa aperta o play)
 - vercel.json           = configuração simples para a Vercel (endereços sem .html e cache das imagens)
 - _capturas/            = capturas de tela para revisão (NÃO vão para a internet nem para o Git)
 
@@ -19,10 +23,10 @@ Como funciona a tela "SELECIONE O JOGO"
 ---------------------------------------
 - Mouse: passe por cima de um jogo para ver o clima dele; clique para entrar.
 - Celular: toque num jogo para ver; toque de novo (ou no botão) para entrar.
-- Teclado: setas esquerda/direita escolhem, Enter entra. Tab também funciona.
+- Teclado: setas passam pelos quatro jogos e dão a volta, Enter entra. Tab também funciona.
 - Botão PT / EN no topo troca o idioma (o padrão é português). O idioma vai junto no link entre as páginas.
-- Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty) index.html?jogo=cl (Caramelo)
-  ou index.html?jogo=lm (Lumeeiro).
+- Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty), index.html?jogo=cl (Caramelo),
+  index.html?jogo=lm (Lumeeiro) ou index.html?jogo=oa (Olha a Água!).
 
 Página do Lumeeiro: onde colar o link da Steam
 ----------------------------------------------
@@ -35,6 +39,16 @@ da Steam entre as aspas de  steam: ""  e salve. É o único lugar: todos os bot�
   a pessoa aperta o botão.
 - A demonstração "Apague a lanterna" é feita com a foto do Urutau, o besouro 3D recortado e um pouco de código, no mesmo arquivo.
 - NÃO mostrar nem contar na página: a última transformação do besouro e o final da história. É surpresa do jogo.
+
+Página do Olha a Água!
+----------------------
+- Botão da Steam: no começo do script de olha-a-agua/index.html, procure  var LINKS = { steam: "" };  e cole o
+  endereço da loja (https://store.steampowered.com/...) entre as aspas. Vazio, aparece "Em breve na Steam", sem link.
+  Preenchido, os botões viram "Adicionar à lista de desejos".
+- Trailer novo: troque assets/oa-trailer-pt.mp4 e oa-trailer-en.mp4. NÃO suba o original (passa de 100 MB e o GitHub
+  recusa): converta para 1280x720, 30 quadros, H.264, som AAC 128k e faststart, com até uns 15 MB.
+- A minidemonstração usa os preços e o embalo do jogo (js/dias.js e js/rua.js do Olha a Água!). Mudou lá, mude aqui.
+- olha-a-agua/index.html?demo=1 já abre com o sinal fechado (usado nas capturas).
 
 Na internet: https://www.gamedevm.com/
 --------------------------------------
@@ -56,4 +70,5 @@ O texto "Sobre o estúdio" (index.html, procure  about.p1 ) é um RASCUNHO para 
 Privacidade
 -----------
 Sem cookies, sem rastreamento, sem formulário, sem fonte ou script de outros sites. Os únicos links para fora são o
-do site do Chrome Dynasty, o e-mail de contato e, quando existir, o da página do Lumeeiro na Steam.
+do site do Chrome Dynasty, o e-mail de contato e, quando existirem, os do Lumeeiro e do Olha a Água! na Steam.
+O trailer do Olha a Água! fica na própria pasta assets/, sem YouTube.
