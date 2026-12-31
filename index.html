@@ -4,18 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GDM Game Development Studio · Selecione o jogo</title>
-<meta name="description" content="GDM Game Development Studio: estúdio independente com três jogos em desenvolvimento: Chrome Dynasty: Truck Dekotora, Caramelo e os Lendários e Lumeeiro. Escolha o jogo e entre no mundo dele.">
+<meta name="description" content="GDM Game Development Studio: estúdio independente com quatro jogos em desenvolvimento: Chrome Dynasty: Truck Dekotora, Caramelo e os Lendários, Lumeeiro e Olha a Água! Escolha o jogo e entre no mundo dele.">
 <meta name="theme-color" content="#05060b">
 <!-- A prévia em redes sociais precisa do endereço completo do site. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GDM Game Development Studio">
 <meta property="og:title" content="GDM Game Development Studio">
-<meta property="og:description" content="Três jogos em desenvolvimento: a noite neon de Kantō, a mata em aquarela e uma lanterna acesa no escuro. Escolha o seu.">
+<meta property="og:description" content="Quatro jogos em desenvolvimento: a noite neon de Kantō, a mata em aquarela, uma lanterna acesa no escuro e um farol cheio de vendedor. Escolha o seu.">
 <meta property="og:url" content="https://www.gamedevm.com/">
-<meta property="og:image" content="https://www.gamedevm.com/assets/og-gdm.jpg">
+<meta property="og:image" content="https://www.gamedevm.com/assets/og-gdm-4jogos.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Logo GDM entre uma estrada noturna com caminhão Dekotora e uma mata em aquarela">
+<meta property="og:image:alt" content="Logo GDM sobre quatro mundos: uma avenida brasileira com um semáforo de bigode, uma estrada noturna com caminhão Dekotora, uma mata em aquarela e um besouro com uma lanterna acesa">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
@@ -27,6 +27,7 @@
 @font-face{font-family:"Share Tech Mono";font-weight:400;font-display:swap;src:url("assets/fonts/ShareTechMono-Regular.ttf") format("truetype")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url("assets/fonts/BarlowSemiCondensed-Medium.ttf") format("truetype")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url("assets/fonts/BarlowSemiCondensed-Bold.ttf") format("truetype")}
+@font-face{font-family:"Knewave";font-weight:400;font-display:swap;src:url("assets/fonts/Knewave-Regular.woff2") format("woff2")}
 /* Paleta do logo GDM (preto, azul elétrico, vermelho, prata). Cada jogo troca as variáveis --acc/--acc2 quando é escolhido. */
 :root{
   color-scheme:dark;
@@ -42,12 +43,14 @@
 body[data-world="cd"]{--acc:#ff2e88; --acc2:#21e6ff; --glow:rgba(255,46,136,.5)}
 body[data-world="cl"]{--acc:#f2a23a; --acc2:#7fd38a; --glow:rgba(242,162,58,.45)}
 body[data-world="lm"]{--acc:#ffe39a; --acc2:#8f9bff; --glow:rgba(255,211,120,.4)}
+body[data-world="oa"]{--acc:#ffd505; --acc2:#6db8ff; --glow:rgba(255,213,5,.42)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:70px;background:var(--void)}
 body{margin:0;background:var(--void);color:var(--text);font:500 17px/1.6 var(--f-text);-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background-color .6s}
 body[data-world="cl"]{background:#08120d}
 body[data-world="lm"]{background:#0a0f24}
+body[data-world="oa"]{background:#061329}
 img{display:block;max-width:100%;height:auto}
 a{color:var(--acc2)}
 button{font:inherit;color:inherit}
@@ -92,6 +95,17 @@ body[data-world="cl"] .w-cl{clip-path:circle(150% at 78% 62%)}
 .w-lm img{object-position:50% 35%}
 .w-lm::after{content:"";position:absolute;inset:0;background:radial-gradient(circle min(60vw,460px) at var(--hx,72%) var(--hy,34%),rgba(255,227,154,.5),rgba(255,205,110,.2) 34%,rgba(10,15,36,.72) 72%,rgba(10,15,36,.94))}
 body[data-world="lm"] .w-lm{opacity:1}
+/* Olha a Água!: a rua desce como porta de loja */
+.w-oa{clip-path:inset(0 0 100% 0);transition:clip-path .8s var(--ease)}
+.w-oa img{object-position:60% 55%}
+.w-oa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,16,40,.62),rgba(4,16,40,.38) 42%,rgba(6,19,41,.94))}
+body[data-world="oa"] .w-oa{clip-path:inset(0 0 0 0)}
+/* a rua é clara: escurece atrás do logo (que só funciona no escuro) e segura a leitura dos cartuchos não escolhidos */
+.hero-logo{position:relative;isolation:isolate}
+.hero-logo::before{content:"";position:absolute;z-index:-1;left:50%;top:-70px;bottom:-130px;width:min(760px,100vw);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(5,9,24,.94) 38%,rgba(5,9,24,.6) 66%,transparent);opacity:0;transition:opacity .5s}
+body[data-world="oa"] .hero-logo::before{opacity:1}
+body[data-world="oa"] .carts .cart[aria-pressed="false"]{opacity:.96;filter:saturate(.6) brightness(.76)}
+.hero-logo~*{position:relative;z-index:1}
 /* chuva neon (Chrome Dynasty) */
 .fx-rain{position:absolute;inset:-20% 0 0;opacity:0;transition:opacity .6s;background:repeating-linear-gradient(105deg,transparent 0 18px,rgba(150,200,255,.16) 18px 19px,transparent 19px 47px),repeating-linear-gradient(103deg,transparent 0 31px,rgba(255,120,200,.12) 31px 32px,transparent 32px 83px);animation:rain .9s linear infinite}
 body[data-world="cd"] .fx-rain{opacity:1}
@@ -102,6 +116,16 @@ body[data-world="cl"] .fx-flies{opacity:1}
 .fx-flies i{position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff7c8 0 30%,rgba(255,214,102,.8) 50%,transparent 72%);box-shadow:0 0 12px 3px rgba(255,214,102,.45);animation:fly 7s ease-in-out infinite alternate}
 @keyframes fly{0%{transform:translate(0,0);opacity:.2}35%{opacity:1}100%{transform:translate(var(--dx,30px),var(--dy,-60px));opacity:.35}}
 
+/* bandeirinhas (Olha a Água!): dois varais que balançam de leve, só em CSS */
+.fx-flags{position:absolute;inset:0;opacity:0;transform:translateY(-70px);transition:opacity .5s,transform .7s var(--ease);overflow:hidden}
+body[data-world="oa"] .fx-flags{opacity:1;transform:none}
+.fx-flags i{position:absolute;left:-4%;width:108%;height:46px;top:10px;transform-origin:50% -300px;border-top:2px solid rgba(255,246,227,.75);animation:flags 5s ease-in-out infinite alternate}
+.fx-flags i::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#ffd505 0 34px,#0000 34px 46px,#e4002b 46px 80px,#0000 80px 92px,#fff6e3 92px 126px,#0000 126px 138px,#0a8f4d 138px 172px,#0000 172px 184px,#2f7fe0 184px 218px,#0000 218px 230px);
+  -webkit-mask:conic-gradient(from 135deg at 17px 27px,#0000 90deg,#000 0) 0 0/46px 46px;mask:conic-gradient(from 135deg at 17px 27px,#0000 90deg,#000 0) 0 0/46px 46px}
+.fx-flags i:nth-child(2){top:74px;height:34px;opacity:.8;animation-duration:6.5s;animation-delay:-3s}
+.fx-flags i:nth-child(2)::before{transform:scale(.74);transform-origin:0 0;width:140%;height:46px;background-position:115px 0}
+@keyframes flags{0%{transform:rotate(-1.1deg)}100%{transform:rotate(.9deg)}}
+
 .select-in{width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .hero-logo{margin:0;line-height:0}
 .hero-logo img{width:min(270px,62vw);filter:drop-shadow(0 10px 30px rgba(0,0,0,.7));transition:filter .6s}
@@ -111,7 +135,7 @@ body[data-world] .hero-logo img{filter:drop-shadow(0 10px 30px rgba(0,0,0,.8)) d
 .caret{display:inline-block;width:.42em;height:.12em;margin-left:.15em;background:var(--acc);vertical-align:.08em;animation:blink 1s steps(1) infinite;box-shadow:0 0 12px var(--acc)}
 @keyframes blink{50%{opacity:0}}
 
-.carts{display:grid;grid-template-columns:repeat(3,minmax(0,320px));gap:clamp(12px,2.6vw,34px);justify-content:center;width:100%;margin-top:4px}
+.carts{display:grid;grid-template-columns:repeat(4,minmax(0,290px));gap:clamp(12px,1.7vw,22px);justify-content:center;width:100%;margin-top:4px}
 .cart{position:relative;display:flex;flex-direction:column;padding:0;border:2px solid rgba(255,255,255,.14);border-radius:16px;background:#0b0f1b;cursor:pointer;overflow:hidden;text-align:left;transition:transform .45s var(--ease),border-color .3s,box-shadow .45s,opacity .45s,filter .45s;box-shadow:0 18px 40px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent}
 .cart .art{position:relative;display:block;aspect-ratio:16/10;overflow:hidden}
 .cart .art>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
@@ -136,6 +160,12 @@ body[data-world] .hero-logo img{filter:drop-shadow(0 10px 30px rgba(0,0,0,.8)) d
 .cart-lm .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,15,36,.1),rgba(10,15,36,.75))}
 .cart-lm .logo{position:absolute;left:10%;bottom:7%;z-index:1;width:80%;filter:drop-shadow(0 3px 8px #05070f)}
 .cart-lm .name b{color:#ffe39a}
+/* cartucho do Olha a Água! */
+.cart-oa{background:#0a2a5c}
+.cart-oa .art>img.bg{object-position:66% 62%;transform:scale(1.02)}
+.cart-oa .art::after{content:"";position:absolute;inset:0;background:linear-gradient(200deg,rgba(6,28,70,0) 45%,rgba(6,28,70,.55))}
+.letr{position:absolute;left:6%;bottom:8%;z-index:1;font:400 clamp(1.7rem,2.9vw,2.4rem)/.98 "Knewave","Segoe Print","Arial Black",sans-serif;letter-spacing:-.01em;color:#e4002b;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;transform:rotate(-5deg);transform-origin:0 100%;filter:drop-shadow(.045em .055em 0 #0b4da2)}
+.cart-oa .name b{color:#ffe680}
 /* estados */
 .cart:hover,.cart[aria-pressed="true"]{border-color:var(--acc)}
 .cart[aria-pressed="true"]{transform:translateY(-8px) scale(1.04);box-shadow:0 0 0 2px var(--acc),0 0 40px var(--glow),0 26px 50px rgba(0,0,0,.6)}
@@ -170,13 +200,17 @@ body[data-world] .cart[aria-pressed="false"]{opacity:.55;filter:saturate(.4) bri
 .warp.go.lm::before{animation:lanterna .62s .33s var(--ease) forwards}
 @keyframes warplm{0%{opacity:0}30%,100%{opacity:1}}
 @keyframes lanterna{0%{transform:scale(0)}25%{transform:scale(.05)}100%{transform:scale(.42)}}
+.warp.oa{background:repeating-conic-gradient(from 4deg at 50% 50%,rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg),#e4002b;clip-path:inset(0 0 100% 0)}
 .warp.go.cd{animation:warpcd .7s var(--ease) forwards}
 .warp.go.cl{animation:warpcl .8s var(--ease) forwards}
+.warp.go.oa{animation:warpoa .8s var(--ease) forwards}
+@keyframes warpoa{0%{opacity:1;clip-path:inset(0 0 100% 0)}70%,100%{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes warpcd{0%{opacity:0;transform:scaleY(.02)}40%{opacity:1;transform:scaleY(.02)}100%{opacity:1;transform:scaleY(1)}}
 @keyframes warpcl{0%{opacity:1;clip-path:circle(0% at 50% 55%)}100%{opacity:1;clip-path:circle(120% at 50% 55%)}}
 .warp .msg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 1rem/1 var(--f-mono);letter-spacing:.3em;text-transform:uppercase;color:#fff}
 .warp.cl .msg{color:#4a2a12}
 .warp.lm .msg{top:80%;color:#fff;text-shadow:0 0 12px #05070f,0 0 4px #05070f}
+.warp.oa .msg{font:400 clamp(2.4rem,8vw,5.4rem)/1.05 "Knewave","Segoe Print","Arial Black",sans-serif;letter-spacing:0;text-transform:none;color:#ffd505;-webkit-text-stroke:.13em #1b1a22;paint-order:stroke fill;transform:translateY(-50%) rotate(-4deg)}
 
 /* ---------- seções ---------- */
 section.block{padding-block:clamp(64px,9vw,110px);position:relative}
@@ -187,14 +221,16 @@ h2.title{margin:10px 0 14px;font:900 clamp(2.3rem,6vw,4rem)/.95 var(--f-display)
 
 /* diário: um "slot de memória" por jogo */
 .diary{background:linear-gradient(180deg,var(--void),#080b16 30%,var(--void))}
-body[data-world="cl"] .diary{background:linear-gradient(180deg,#08120d,#0c1a13 30%,#08120d)}
 body[data-world="lm"] .diary{background:linear-gradient(180deg,#0a0f24,#0e1531 30%,#0a0f24)}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+body[data-world="cl"] .diary{background:linear-gradient(180deg,#08120d,#0c1a13 30%,#08120d)}
+body[data-world="oa"] .diary{background:linear-gradient(180deg,#061329,#0a1d3d 30%,#061329)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
 .slot{--s:#ff2e88;--s2:#21e6ff;position:relative;display:flex;flex-direction:column;border-radius:16px;background:var(--panel);border:1px solid var(--line);overflow:hidden;transition:opacity .4s,transform .4s,box-shadow .4s}
 .slot[data-game="cl"]{--s:#f2a23a;--s2:#7fd38a;background:#0f1c16;border-color:#24402f}
 .slot[data-game="lm"]{--s:#ffe39a;--s2:#8f9bff;background:#10173a;border-color:#2b3668}
-body[data-world="cd"] .slot[data-game="cd"],body[data-world="cl"] .slot[data-game="cl"],body[data-world="lm"] .slot[data-game="lm"]{box-shadow:0 0 0 2px var(--s),0 0 36px color-mix(in srgb,var(--s) 35%,transparent)}
-body[data-world="cd"] .slot:not([data-game="cd"]),body[data-world="cl"] .slot:not([data-game="cl"]),body[data-world="lm"] .slot:not([data-game="lm"]){opacity:.72}
+.slot[data-game="oa"]{--s:#ffd505;--s2:#6db8ff;background:#0b2145;border-color:#1f4a86}
+body[data-world="cd"] .slot[data-game="cd"],body[data-world="cl"] .slot[data-game="cl"],body[data-world="lm"] .slot[data-game="lm"],body[data-world="oa"] .slot[data-game="oa"]{box-shadow:0 0 0 2px var(--s),0 0 36px color-mix(in srgb,var(--s) 35%,transparent)}
+body[data-world="cd"] .slot:not([data-game="cd"]),body[data-world="cl"] .slot:not([data-game="cl"]),body[data-world="lm"] .slot:not([data-game="lm"]),body[data-world="oa"] .slot:not([data-game="oa"]){opacity:.72}
 .slot-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 .slot-head img{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover}
 .slot-head .no{font:400 .74rem/1 var(--f-mono);letter-spacing:.14em;color:var(--s);display:block;margin-bottom:4px}
@@ -230,6 +266,7 @@ body[data-world="cd"] .slot:not([data-game="cd"]),body[data-world="cl"] .slot:no
 .about{background:var(--void)}
 body[data-world="cl"] .about{background:#08120d}
 body[data-world="lm"] .about{background:#0a0f24}
+body[data-world="oa"] .about{background:#061329}
 .about-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
 .about-text{display:flex;flex-direction:column;gap:16px;max-width:62ch}
 .about-text p{color:var(--silver);font-size:1.08rem}
@@ -238,6 +275,7 @@ body[data-world="lm"] .about{background:#0a0f24}
 .how li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 body[data-world="cl"] .how li{background:#0f1c16;border-color:#24402f}
 body[data-world="lm"] .how li{background:#10173a;border-color:#2b3668}
+body[data-world="oa"] .how li{background:#0b2145;border-color:#1f4a86}
 .how .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.35);border:1px solid var(--acc);color:var(--acc);transition:.6s}
 .how .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .how b{display:block;font:900 1.2rem/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;color:#fff}
@@ -247,6 +285,7 @@ body[data-world="lm"] .how li{background:#10173a;border-color:#2b3668}
 .contact{text-align:center;background:radial-gradient(60% 80% at 50% 100%,var(--glow),transparent 70%),var(--void);transition:background .6s}
 body[data-world="cl"] .contact{background:radial-gradient(60% 80% at 50% 100%,var(--glow),transparent 70%),#08120d}
 body[data-world="lm"] .contact{background:radial-gradient(60% 80% at 50% 100%,var(--glow),transparent 70%),#0a0f24}
+body[data-world="oa"] .contact{background:radial-gradient(60% 80% at 50% 100%,var(--glow),transparent 70%),#061329}
 .contact .wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
 .mail{display:inline-flex;align-items:center;gap:10px;font:400 clamp(1rem,3.4vw,1.5rem)/1.2 var(--f-mono);color:#fff;text-decoration:none;padding:14px 18px;border:2px solid var(--acc);border-radius:12px;background:rgba(0,0,0,.4);word-break:break-all}
 .mail:hover{background:var(--acc);color:#05060b}
@@ -256,14 +295,30 @@ footer img{width:110px}
 footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
 footer nav a{color:var(--silver);padding:6px 0}
 
-@media (max-width:1100px){
+@media (min-width:1181px){
+  /* quatro slots lado a lado: os números cabem de dois em dois e o botão fica na mesma altura em todos */
+  .slot .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .slot-body{flex:1}.slot .go{margin-top:auto}
+  .stages li{font-size:.62rem;letter-spacing:0}
+}
+@media (max-width:1180px){
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .slot[data-game="lm"]{grid-column:1/-1}
-  .slot[data-game="lm"] figure{aspect-ratio:21/9}
+}
+@media (max-width:980px){
+  /* quatro jogos em tela menor: arte ao lado do nome, dois a dois no tablet e um embaixo do outro no celular */
+  .carts{grid-template-columns:repeat(2,minmax(0,380px));gap:12px}
+  .cart{flex-direction:row;align-items:stretch}
+  .cart .art{flex:none;width:46%;aspect-ratio:auto;min-height:132px}
+  .cart .name{flex:1;min-width:0;justify-content:center;gap:6px;padding:10px 13px;border-top:0;border-left:1px solid rgba(255,255,255,.1)}
+  .cart .p1{left:7px;right:auto}.cart .tag{left:7px}
+  .cart[aria-pressed="true"] .tag{opacity:0}
+  .cart-cl .dog{width:58%}.letr{font-size:1.9rem}
+}
+@media (max-width:760px){
+  .slots{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:900px){
-  .slots,.about-grid{grid-template-columns:minmax(0,1fr)}
-  .slot[data-game="lm"] figure{aspect-ratio:16/9}
+  .about-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:620px){
   .top nav{display:none}
@@ -272,15 +327,11 @@ footer nav a{color:var(--silver);padding:6px 0}
   .select-in{gap:12px}
   .kicker{font-size:.72rem;letter-spacing:.08em}
   .cart{border-radius:12px}
-  .carts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cart .art{aspect-ratio:1/1}
-  /* o terceiro cartucho ocupa a linha de baixo, deitado */
-  .cart-lm{grid-column:1/-1;flex-direction:row}
-  .cart-lm .art{flex:0 0 50%;aspect-ratio:16/10}
-  .cart-lm .name{flex:1;min-width:0;justify-content:center;border-top:0;border-left:1px solid rgba(255,255,255,.1)}
-  .cart .name{padding:9px 10px 10px}
-  .cart .tag,.cart .p1{font-size:.62rem;padding:5px 6px;top:7px}
-  .cart .tag{left:7px}.cart .p1{right:7px}
+  .carts{grid-template-columns:minmax(0,1fr);gap:10px}
+  .cart .art{width:44%;min-height:98px}
+  .cart .name b{font-size:1.4rem}.cart .name span{font-size:.78rem}
+  .cart .tag,.cart .p1{font-size:.7rem;padding:5px 7px;top:7px}
+  .letr{font-size:1.72rem}
   .cart[aria-pressed="true"]{transform:translateY(-4px) scale(1.02)}
   .hud{padding:14px;min-height:0}
   .hud p{font-size:.95rem}
@@ -292,9 +343,9 @@ footer nav a{color:var(--silver);padding:6px 0}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
-  .w-cd,.w-cl{clip-path:none!important;opacity:0}
-  body[data-world="cd"] .w-cd,body[data-world="cl"] .w-cl,body[data-world="lm"] .w-lm{opacity:1}
-  .fx-rain,.fx-flies{display:none}
+  .w-cd,.w-cl,.w-oa{clip-path:none!important;opacity:0}
+  body[data-world="cd"] .w-cd,body[data-world="cl"] .w-cl,body[data-world="lm"] .w-lm,body[data-world="oa"] .w-oa{opacity:1}
+  .fx-rain,.fx-flies,.fx-flags{display:none}
 }
 </style>
 </head>
@@ -324,12 +375,14 @@ footer nav a{color:var(--silver);padding:6px 0}
     <div class="world w-cd"><img src="assets/cd-world-960.webp" srcset="assets/cd-world-960.webp 960w, assets/cd-world-1600.webp 1600w" sizes="100vw" alt=""></div>
     <div class="world w-cl"><img src="assets/cl-forest-600.webp" srcset="assets/cl-forest-600.webp 600w, assets/cl-forest-1080.webp 1080w" sizes="100vw" alt=""></div>
     <div class="world w-lm"><img src="assets/lm-capa-960.webp" srcset="assets/lm-capa-960.webp 960w, assets/lm-capa-1600.webp 1600w" sizes="100vw" alt=""></div>
+    <div class="world w-oa"><img src="assets/oa-rua-1280.webp" srcset="assets/oa-rua-1280.webp 1280w, assets/oa-rua-1920.webp 1920w" sizes="100vw" alt=""></div>
     <div class="fx-rain"></div>
     <div class="fx-flies"></div>
+    <div class="fx-flags"><i></i><i></i></div>
   </div>
   <div class="wrap select-in">
     <h1 class="hero-logo"><img src="assets/gdm-logo-512.webp" width="512" height="317" alt="GDM Game Development Studio" fetchpriority="high"></h1>
-    <p class="kicker" data-i18n="kicker">Estúdio independente · três jogos em desenvolvimento</p>
+    <p class="kicker" data-i18n="kicker">Estúdio independente · quatro jogos em desenvolvimento</p>
     <h2 class="press" id="sel-title"><span data-i18n="select">Selecione o jogo</span><span class="caret" aria-hidden="true"></span></h2>
 
     <div class="carts" role="group" aria-labelledby="sel-title">
@@ -360,12 +413,21 @@ footer nav a{color:var(--silver);padding:6px 0}
         </span>
         <span class="name"><b>Lumeeiro</b><span data-i18n="lm.genre">Ação no ar · só para PC</span></span>
       </button>
+      <button type="button" class="cart cart-oa" data-game="oa" aria-pressed="false" aria-describedby="hud-oa">
+        <span class="art">
+          <img class="bg" src="assets/oa-rua-1280.webp" width="1280" height="667" alt="">
+          <span class="letr" aria-hidden="true">Olha a<br>Água!</span>
+          <span class="tag" data-i18n="oa.tag">Em breve</span>
+          <span class="p1">P1 ▸</span>
+        </span>
+        <span class="name"><b>Olha a Água!</b><span data-i18n="oa.genre">Correria no farol · PC</span></span>
+      </button>
     </div>
 
     <div class="hud" aria-live="polite">
       <div id="hud-none" aria-hidden="false">
-        <h3 data-i18n="none.h">Três mundos, um estúdio</h3>
-        <p data-i18n="none.p">A noite neon das estradas de Kantō, a mata brasileira em aquarela ou uma lanterna acesa no escuro. Escolha um jogo: a página entra no clima dele e leva você até o site do jogo.</p>
+        <h3 data-i18n="none.h">Quatro mundos, um estúdio</h3>
+        <p data-i18n="none.p">A noite neon das estradas de Kantō, a mata brasileira em aquarela, uma lanterna acesa no escuro ou um farol cheio de vendedor. Escolha um jogo: a página entra no clima dele e leva você até o site do jogo.</p>
       </div>
       <div id="hud-cd" aria-hidden="true">
         <h3>Chrome Dynasty: Truck Dekotora</h3>
@@ -391,6 +453,14 @@ footer nav a{color:var(--silver);padding:6px 0}
           <a class="enter" href="lumeeiro/index.html" data-enter="lm"><span data-i18n="lm.enter">Conhecer o jogo</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l8 6-8 6z"/></svg></a>
         </div>
       </div>
+      <div id="hud-oa" aria-hidden="true">
+        <h3>Olha a Água!</h3>
+        <p data-i18n="oa.p">Você vende num farol brasileiro: no verde enche a caixa, no vermelho corre entre os carros e vende, e volta antes de abrir. Sozinho, ou de dois no mesmo PC.</p>
+        <div class="hud-row">
+          <div class="chips"><span class="chip live" data-i18n="oa.c1">Em breve na Steam</span><span class="chip">PC</span><span class="chip" data-i18n="oa.c2">1 ou 2 jogadores</span></div>
+          <a class="enter" href="olha-a-agua/index.html" data-enter="oa"><span data-i18n="oa.enter">Conhecer o jogo</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l8 6-8 6z"/></svg></a>
+        </div>
+      </div>
     </div>
     <p class="hint"><span class="k"><kbd>◀</kbd> <kbd>▶</kbd> <span data-i18n="hint.k">escolher</span> · <kbd>Enter</kbd> <span data-i18n="hint.e">entrar</span> · </span><span data-i18n="hint.t">toque num jogo para ver, toque de novo para entrar</span></p>
     <a class="scroll" href="#diario" data-i18n="scroll">▼ Diário de desenvolvimento</a>
@@ -402,7 +472,7 @@ footer nav a{color:var(--silver);padding:6px 0}
     <div class="head">
       <span class="eyebrow" data-i18n="diary.eye">Salvar progresso</span>
       <h2 class="title" id="diary-title" data-i18n="diary.h">Diário de desenvolvimento</h2>
-      <p class="lead" data-i18n="diary.lead">Em que pé cada jogo está hoje, sem promessa de data. Os três estão em desenvolvimento e ainda podem mudar bastante.</p>
+      <p class="lead" data-i18n="diary.lead">Em que pé cada jogo está hoje, sem promessa de data. Os quatro estão em desenvolvimento e ainda podem mudar bastante.</p>
     </div>
     <div class="slots">
       <article class="slot" data-game="cd" aria-labelledby="slot-cd">
@@ -488,6 +558,32 @@ footer nav a{color:var(--silver);padding:6px 0}
           <a class="go" href="lumeeiro/index.html" data-enter="lm"><span data-i18n="lm.go">Página do Lumeeiro</span> ▸</a>
         </div>
       </article>
+      <article class="slot" data-game="oa" aria-labelledby="slot-oa">
+        <div class="slot-head"><img src="assets/oa-icon-180.png" width="180" height="180" alt="" loading="lazy"><div><span class="no">SLOT 04</span><h3 id="slot-oa">Olha a Água!</h3></div></div>
+        <figure><img src="assets/oa-mundo-orla-960.webp" width="960" height="540" data-lang-img alt="Tela do Olha a Água!: carros parados na orla, com o vendedor correndo entre eles e os pedidos nos balões" data-i18n-alt="oa.alt" loading="lazy"><figcaption data-i18n="oa.cap">Captura do jogo: sinal fechado na Orla, o segundo mundo.</figcaption></figure>
+        <div class="slot-body">
+          <ol class="stages" aria-label="Etapas" data-i18n-aria="stages">
+            <li class="done" data-i18n="st.1">Ideia</li><li class="done" data-i18n="st.2">Protótipo</li><li class="done now" aria-current="step" data-i18n="st.3">Demo em teste</li><li data-i18n="st.4">Lançamento</li>
+          </ol>
+          <p class="now-line" data-i18n="oa.now"><b>Agora:</b> a campanha vai do começo ao fim no PC. O online pela Steam está em teste e a página da loja está sendo preparada.</p>
+          <dl class="facts">
+            <div><dt>7</dt><dd data-i18n="oa.f1">mundos, cada um com seu chefe</dd></div>
+            <div><dt>45</dt><dd data-i18n="oa.f2">fases na campanha</dd></div>
+            <div><dt>8</dt><dd data-i18n="oa.f3">vendedores com especial próprio</dd></div>
+            <div><dt>7</dt><dd data-i18n="oa.f4">festas para abrir</dd></div>
+            <div><dt>1–2</dt><dd data-i18n="oa.f5">jogadores no mesmo PC</dd></div>
+            <div><dt>2</dt><dd data-i18n="oa.f6">idiomas (PT e EN)</dd></div>
+          </dl>
+          <ol class="log" aria-label="Marcos" data-i18n-aria="log">
+            <li><time datetime="2026-12-28">28/12/2026</time><span data-i18n="oa.l1">Primeira versão no histórico, já com os 7 mundos e as 45 fases.</span></li>
+            <li><time datetime="2026-12-28">28/12/2026</time><span data-i18n="oa.l2">Dez músicas gravadas e um especial para cada vendedor.</span></li>
+            <li><time datetime="2026-12-29">29/12/2026</time><span data-i18n="oa.l3">Primeiro trailer, e o online pela Steam entra em teste.</span></li>
+            <li><time datetime="2026-12-29">29/12/2026</time><span data-i18n="oa.l4">Um acontecimento próprio em cada fase, da 7 à 45.</span></li>
+            <li><time datetime="2026-12-30">30/12/2026</time><span data-i18n="oa.l5">Revisão geral, com consertos na rua e no progresso salvo.</span></li>
+          </ol>
+          <a class="go" href="olha-a-agua/index.html" data-enter="oa"><span data-i18n="oa.go">Página do Olha a Água!</span> ▸</a>
+        </div>
+      </article>
     </div>
     <p class="note" data-i18n="diary.note">Datas tiradas do histórico de desenvolvimento de cada projeto.</p>
   </div>
@@ -500,7 +596,7 @@ footer nav a{color:var(--silver);padding:6px 0}
       <h2 class="title" id="about-title" data-i18n="about.h">Sobre o estúdio</h2>
       <div class="about-text">
         <p data-i18n="about.p1">Eu venho da programação corporativa, do mundo do SQL e do PL/SQL. Fazer jogos era outra coisa: eu nunca tinha feito um.</p>
-        <p data-i18n="about.p2">O GDM é onde isso mudou. Hoje eu desenvolvo três jogos pelo estúdio: dirijo a criação, decido como cada coisa deve ser e testo tudo no celular e no PC.</p>
+        <p data-i18n="about.p2">O GDM é onde isso mudou. Hoje eu desenvolvo quatro jogos pelo estúdio: dirijo a criação, decido como cada coisa deve ser e testo tudo no celular e no PC.</p>
         <p data-i18n="about.p3">No código e na arte eu trabalho com ferramentas de inteligência artificial, como o Claude. Elas constroem comigo; a direção, as escolhas e os testes são meus.</p>
         <p data-i18n="about.p4">Este site mostra em que pé cada jogo está, do jeito que está.</p>
       </div>
@@ -530,6 +626,7 @@ footer nav a{color:var(--silver);padding:6px 0}
       <a href="/chrome-dynasty/" data-cd>Chrome Dynasty</a>
       <a href="caramelo/index.html" data-keep-lang>Caramelo e os Lendários</a>
       <a href="lumeeiro/index.html" data-keep-lang>Lumeeiro</a>
+      <a href="olha-a-agua/index.html" data-keep-lang>Olha a Água!</a>
     </nav>
     <p data-i18n="foot">© 2026 GDM Game Development Studio. Este site não usa cookies nem rastreamento.</p>
   </div>
@@ -542,18 +639,21 @@ footer nav a{color:var(--silver);padding:6px 0}
   "use strict";
   var EN = {
     "skip":"Skip to content","nav":"Sections","nav.games":"Games","nav.diary":"Devlog","nav.about":"About","nav.contact":"Contact",
-    "kicker":"Independent studio · three games in development","select":"Select your game",
+    "kicker":"Independent studio · four games in development","select":"Select your game",
     "cd.tag":"Demo 0.1","cd.genre":"Arcade racing · Android and PC",
+    "oa.tag":"Coming soon","oa.genre":"Red-light rush · PC",
     "cl.tag":"Ready to test","cl.genre":"Tactics puzzle · mobile",
-    "none.h":"Three worlds, one studio",
-    "none.p":"The neon night of Kantō's highways, the Brazilian forest in watercolor or a single lantern lit in the dark. Pick a game: the page takes on its mood and leads you to the game's site.",
+    "none.h":"Four worlds, one studio",
+    "none.p":"The neon night of Kantō's highways, the Brazilian forest in watercolor, a single lantern lit in the dark or a traffic light swarming with street vendors. Pick a game: the page takes on its mood and leads you to the game's site.",
     "cd.p":"Arcade racing with decorated Japanese trucks. Chrome, neon and diesel on the roads of Kantō: take the freight job, beat your rival through traffic and turn your truck into a work of art.",
     "cd.c1":"Demo 0.1 in testing","cd.enter":"Enter the game's site",
     "cl.p":"Turn-based tactics puzzle: place guardians from Brazilian folklore and Caramelo the dog on a 6×6 board, press Resolve and watch the chain reaction drive the invaders out of the forest.",
     "cl.c1":"Test build ready","cl.c2":"Portrait phone","cl.enter":"Meet the game",
+    "oa.p":"You sell at a Brazilian traffic light: fill your box on green, dash between the cars and sell on red, then get back before it changes. Solo, or two players on the same PC.",
+    "oa.c1":"Coming soon to Steam","oa.c2":"1 or 2 players","oa.enter":"Meet the game",
     "hint.k":"choose","hint.e":"enter","hint.t":"tap a game to preview, tap again to enter","scroll":"▼ Development log",
     "diary.eye":"Save progress","diary.h":"Development log",
-    "diary.lead":"Where each game stands today, with no promised dates. All three are in development and can still change a lot.",
+    "diary.lead":"Where each game stands today, with no promised dates. All four are in development and can still change a lot.",
     "cd.alt":"Chrome Dynasty duel screen: the player's truck against rival Sakura Tachibana","cd.cap":"In-game capture: the opening of a duel against a rival.",
     "stages":"Stages","st.1":"Idea","st.2":"Prototype","st.3":"Test demo","st.4":"Launch",
     "cd.now":"<b>Now:</b> test demo 0.1 for Android and Windows. Closed test on Google Play; launch has no date yet.",
@@ -572,10 +672,14 @@ footer nav a{color:var(--silver);padding:6px 0}
     "lm.f1":"lands","lm.f2":"bosses","lm.f3":"kinds of enemy","lm.f4":"beetles","lm.f5":"special move forms","lm.f6":"difficulty levels",
     "lm.l1":"Full narration and controller support.","lm.l2":"Special moves, four beetles and key remapping.","lm.l3":"New boss attacks and a difficulty that climbs all the way to Breu.",
     "lm.go":"Lumeeiro page",
+    "oa.alt":"Olha a Água! screen: cars stopped by the beach, with the vendor running between them and orders in bubbles","oa.cap":"In-game capture: red light at The Beachfront, the second world.",
+    "oa.now":"<b>Now:</b> the campaign plays from start to finish on PC. Online through Steam is in testing and the store page is being prepared.",
+    "oa.f1":"worlds, each with its own boss","oa.f2":"campaign stages","oa.f3":"vendors with their own special","oa.f4":"parties to unlock","oa.f5":"players on the same PC","oa.f6":"languages (PT and EN)",
+    "oa.l1":"First version in the project history, already with all 7 worlds and 45 stages.","oa.l2":"Ten recorded songs and a special for each vendor.","oa.l3":"First trailer, and online through Steam goes into testing.","oa.l4":"A one-of-a-kind event in every stage from 7 to 45.","oa.l5":"Full review, with fixes to the street and to saved progress.","oa.go":"Olha a Água! page",
     "cl.go":"Caramelo page","diary.note":"Dates taken from each project's development history.",
     "about.eye":"Who makes it","about.h":"About the studio",
     "about.p1":"I come from corporate programming, the world of SQL and PL/SQL. Making games was something else: I had never made one.",
-    "about.p2":"GDM is where that changed. Today I develop three games through the studio: I direct the creative work, decide how each thing should be and test everything on phone and PC.",
+    "about.p2":"GDM is where that changed. Today I develop four games through the studio: I direct the creative work, decide how each thing should be and test everything on phone and PC.",
     "about.p3":"For code and art I work with artificial intelligence tools such as Claude. They build with me; the direction, the choices and the testing are mine.",
     "about.p4":"This site shows where each game stands, exactly as it is.",
     "how.1b":"Creative direction","how.1":"What each game is, how it should look and how it should play.",
@@ -586,7 +690,8 @@ footer nav a{color:var(--silver);padding:6px 0}
   };
   var TITLE = {pt:document.title, en:"GDM Game Development Studio · Select your game"};
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var lang = /[?&]lang=en\b/.test(location.search) ? "en" : "pt";
+  var busca = location.search;
+  var lang = /[?&]lang=en\b/.test(busca) ? "en" : "pt";
   var store = [];
   document.querySelectorAll("[data-i18n]").forEach(function(el){ store.push([el,"html",el.innerHTML,el.getAttribute("data-i18n")]); });
   document.querySelectorAll("[data-i18n-alt]").forEach(function(el){ store.push([el,"alt",el.alt,el.getAttribute("data-i18n-alt")]); });
@@ -601,18 +706,24 @@ footer nav a{color:var(--silver);padding:6px 0}
     document.documentElement.lang = l === "en" ? "en" : "pt-BR";
     document.title = TITLE[l];
     document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
-    ["caramelo/", "lumeeiro/"].forEach(function(p){
-      document.querySelectorAll('a[href^="' + p + '"]').forEach(function(a){ a.href = p + "index.html" + (l === "en" ? "?lang=en" : ""); });
+    ["caramelo","lumeeiro","olha-a-agua"].forEach(function(p){
+      document.querySelectorAll('a[href^="' + p + '/"]').forEach(function(a){ a.href = p + "/index.html" + (l === "en" ? "?lang=en" : ""); });
+    });
+    /* tela de jogo com letreiro dentro: cada idioma tem a sua */
+    document.querySelectorAll("img[data-lang-img]").forEach(function(i){
+      var a = i.getAttribute("src"), b = a.replace(/-en-(\d+)\.webp$/, "-$1.webp");
+      if (l === "en") b = b.replace(/-(\d+)\.webp$/, "-en-$1.webp");
+      if (a !== b) i.setAttribute("src", b);
     });
     try { history.replaceState(null, "", (l === "en" ? "?lang=en" : location.pathname) + location.hash); } catch(e) {}
   }
   document.querySelectorAll(".lang button").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.lang); }); });
-  var pre = /[?&]jogo=(cd|cl|lm)\b/.exec(location.search);   /* lido antes de setLang, que limpa o endereço */
+  var pre = /[?&]jogo=(cd|cl|lm|oa)\b/.exec(busca);   /* lido antes de setLang, que limpa o endereço */
   if (lang === "en") setLang("en");
 
   /* ---- SELECIONE O JOGO ---- */
   var body = document.body, carts = [].slice.call(document.querySelectorAll(".cart"));
-  var panels = {none:document.getElementById("hud-none"), cd:document.getElementById("hud-cd"), cl:document.getElementById("hud-cl"), lm:document.getElementById("hud-lm")};
+  var panels = {none:document.getElementById("hud-none"), cd:document.getElementById("hud-cd"), cl:document.getElementById("hud-cl"), lm:document.getElementById("hud-lm"), oa:document.getElementById("hud-oa")};
   var current = "";
   function select(g){
     if (g === current) return;
@@ -625,14 +736,16 @@ footer nav a{color:var(--silver);padding:6px 0}
       panels[k].querySelectorAll("a").forEach(function(a){ if (on) a.removeAttribute("tabindex"); else a.setAttribute("tabindex","-1"); });
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    meta.content = g === "cd" ? "#160616" : g === "cl" ? "#0f2418" : g === "lm" ? "#0a0f24" : "#05060b";
+    meta.content = {cd:"#160616", cl:"#0f2418", lm:"#0a0f24", oa:"#0a2a5c"}[g] || "#05060b";
     if (g === "lm") lantern();
   }
   select("");
   /* o site do jogo é a pasta chrome-dynasty/; aberto direto do disco, precisa do index.html no fim */
   var CD = location.protocol === "file:" ? "chrome-dynasty/index.html" : "/chrome-dynasty/";
   document.querySelectorAll("a[data-cd]").forEach(function(a){ a.href = CD; });
-  function urlFor(g){ return g === "cd" ? CD : (g === "lm" ? "lumeeiro/" : "caramelo/") + "index.html" + (lang === "en" ? "?lang=en" : ""); }
+  var PASTA = {cl:"caramelo", lm:"lumeeiro", oa:"olha-a-agua"};
+  function urlFor(g){ return g === "cd" ? CD : PASTA[g] + "/index.html" + (lang === "en" ? "?lang=en" : ""); }
+  var WARP = {cd:["Kantō · carregando","Kantō · loading",720], cl:["Entrando na mata","Into the forest",820], lm:["Acendendo a lanterna","Lighting the lantern",980], oa:["O sinal fechou!","Red light!",900]};
   var warp = document.querySelector(".warp"), warping = false;
   function enter(g){
     if (warping) return;
@@ -641,10 +754,10 @@ footer nav a{color:var(--silver);padding:6px 0}
     warping = true;
     select(g);
     warp.className = "warp " + g;
-    warp.querySelector(".msg").textContent = {cd:["Kantō · carregando","Kantō · loading"], cl:["Entrando na mata","Into the forest"], lm:["Acendendo a lanterna","Lighting the lantern"]}[g][lang === "en" ? 1 : 0];
+    warp.querySelector(".msg").textContent = WARP[g][lang === "en" ? 1 : 0];
     void warp.offsetWidth;
     warp.classList.add("go");
-    setTimeout(function(){ location.href = url; }, {cd:720, cl:820, lm:980}[g]);
+    setTimeout(function(){ location.href = url; }, WARP[g][2]);
   }
   window.addEventListener("pageshow", function(){ warping = false; warp.className = "warp"; });
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -675,8 +788,10 @@ footer nav a{color:var(--silver);padding:6px 0}
     var k = e.key;
     if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown") {
       e.preventDefault();
-      var back = k === "ArrowLeft" || k === "ArrowUp", now = carts.findIndex(function(c){ return c.dataset.game === current; });
-      var idx = now < 0 ? (back ? carts.length - 1 : 0) : (now + (back ? -1 : 1) + carts.length) % carts.length;   /* dá a volta */
+      /* anda um jogo por vez e dá a volta; sem nada escolhido, a direita começa no primeiro e a esquerda no último */
+      var passo = (k === "ArrowLeft" || k === "ArrowUp") ? -1 : 1, tem = -1;
+      carts.forEach(function(c, i){ if (c.dataset.game === current) tem = i; });
+      var idx = tem < 0 ? (passo > 0 ? 0 : carts.length - 1) : (tem + passo + carts.length) % carts.length;
       carts[idx].focus();
       select(carts[idx].dataset.game);
     } else if (k === "Enter" && current && !onCart) {
@@ -711,7 +826,7 @@ footer nav a{color:var(--silver);padding:6px 0}
       flies.appendChild(f);
     }
   }
-  /* ?jogo=cd|cl|lm abre já escolhido */
+  /* ?jogo=cd|cl|lm|oa abre já escolhido */
   if (pre) select(pre[1]);
 })();
 </script>
