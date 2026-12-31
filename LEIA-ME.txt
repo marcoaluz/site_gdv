@@ -6,11 +6,13 @@ Esta pasta é o site completo. Não precisa instalar nada nem compilar (HTML, CS
 - caramelo/index.html   = página do jogo Caramelo e os Lendários (em desenvolvimento)
 - lumeeiro/index.html   = página do jogo Lumeeiro (em desenvolvimento, só para PC)
 - olha-a-agua/index.html = página do jogo Olha a Água! (PC, em breve na Steam)
+- rabisco-bravo/index.html = página do jogo Rabisco Bravo (Android, em desenvolvimento)
 - assets/               = imagens (webp), ícones, imagens de compartilhamento (og-*.jpg) e fontes
-- assets/fonts/         = fontes do kit do Chrome Dynasty, do Lumeeiro (Young Serif e Figtree) e do Olha a Água!
-                          (Knewave e Barlow Condensed), todas com licença SIL OFL (arquivos -OFL.txt ao lado)
+- assets/fonts/         = fontes do kit do Chrome Dynasty, do Lumeeiro (Young Serif e Figtree) do Olha a Água!
+                          (Knewave e Barlow Condensed) e do Rabisco Bravo (Fredoka), todas com licença SIL OFL (arquivos -OFL.txt ao lado)
 - assets/oa-*           = artes do Olha a Água!, todas tiradas do próprio jogo; as que têm -en- são as telas em inglês
 - assets/oa-trailer-*   = o trailer em 1280x720, um vídeo por idioma (cerca de 15 MB cada; só baixa quando a pessoa aperta o play)
+- assets/rb-*           = artes do Rabisco Bravo, todas tiradas do próprio jogo; rb-trailer.mp4 é o vídeo da página (14 MB)
 - vercel.json           = configuração simples para a Vercel (endereços sem .html e cache das imagens)
 - _capturas/            = capturas de tela para revisão (NÃO vão para a internet nem para o Git)
 
@@ -23,10 +25,10 @@ Como funciona a tela "SELECIONE O JOGO"
 ---------------------------------------
 - Mouse: passe por cima de um jogo para ver o clima dele; clique para entrar.
 - Celular: toque num jogo para ver; toque de novo (ou no botão) para entrar.
-- Teclado: setas passam pelos quatro jogos e dão a volta, Enter entra. Tab também funciona.
+- Teclado: setas passam pelos cinco jogos e dão a volta, Enter entra. Tab também funciona.
 - Botão PT / EN no topo troca o idioma (o padrão é português). O idioma vai junto no link entre as páginas.
 - Para abrir já com um jogo escolhido: index.html?jogo=cd (Chrome Dynasty), index.html?jogo=cl (Caramelo),
-  index.html?jogo=lm (Lumeeiro) ou index.html?jogo=oa (Olha a Água!).
+  index.html?jogo=lm (Lumeeiro), index.html?jogo=oa (Olha a Água!) ou index.html?jogo=rb (Rabisco Bravo).
 
 Página do Lumeeiro: onde colar o link da Steam
 ----------------------------------------------
@@ -50,6 +52,14 @@ Página do Olha a Água!
 - A minidemonstração usa os preços e o embalo do jogo (js/dias.js e js/rua.js do Olha a Água!). Mudou lá, mude aqui.
 - olha-a-agua/index.html?demo=1 já abre com o sinal fechado (usado nas capturas).
 
+Página do Rabisco Bravo
+-----------------------
+- Vídeo novo: troque assets/rb-trailer.mp4 (1920x1080, H.264, som AAC, faststart, até 15 MB) e a capa
+  assets/rb-trailer-capa.webp. A duração (43 segundos) e o tamanho (14 MB) estão escritos na página, em PT e EN.
+- Os onze lápis ficam em  var LAPIS = [ ... ]  no fim do arquivo, com os textos do jogo (scripts/autoload/data.gd).
+- A página diz que o jogo não está na Play Store e não tem data. Quando isso mudar, troque a.hon, a.p e a lista "Falta",
+  e também rb.now na página inicial. Não prometa partida pela internet enquanto ela estiver desligada no jogo.
+
 Na internet: https://www.gamedevm.com/
 --------------------------------------
 - Projeto próprio na Vercel, ligado ao repositório GitHub marcoaluz/site_gdv, com "Root Directory" vazio (a raiz do repo é o site).
@@ -71,4 +81,4 @@ Privacidade
 -----------
 Sem cookies, sem rastreamento, sem formulário, sem fonte ou script de outros sites. Os únicos links para fora são o
 do site do Chrome Dynasty, o e-mail de contato e, quando existirem, os do Lumeeiro e do Olha a Água! na Steam.
-O trailer do Olha a Água! fica na própria pasta assets/, sem YouTube.
+Os vídeos do Olha a Água! e do Rabisco Bravo ficam na própria pasta assets/, sem YouTube.

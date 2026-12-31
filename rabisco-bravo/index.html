@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rabisco Bravo · GDM Game Development Studio</title>
+<meta name="description" content="Rabisco Bravo: desenhe um bicho ou escolha uma forma pronta, veja ele virar 3D e, na luta, risque para criar chifre, perna, escudo e asa. Versão 0.4 para Android, em desenvolvimento pelo estúdio GDM.">
+<meta name="theme-color" content="#2b1b40">
+<!-- A prévia em redes sociais precisa do endereço completo do site. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GDM Game Development Studio">
+<meta property="og:title" content="Rabisco Bravo">
+<meta property="og:description" content="Desenhe um bicho, ele vira 3D e, na luta, cada risco vira uma parte nova do corpo. Em desenvolvimento para Android.">
+<meta property="og:url" content="https://www.gamedevm.com/rabisco-bravo/">
+<meta property="og:image" content="https://www.gamedevm.com/assets/og-rabisco-bravo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Um dinossauro verde e um coelho roxo de raios se encaram num estádio com torcida de giz de cera, com o nome Rabisco Bravo em cima">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/rb-icone-64.png">
+<link rel="apple-touch-icon" href="../assets/rb-icone-180.png">
+<style>
+@font-face{font-family:"Fredoka";font-weight:300 700;font-display:swap;src:url("../assets/fonts/Fredoka-Variable.ttf") format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:500;font-display:swap;src:url("../assets/fonts/BarlowSemiCondensed-Medium.ttf") format("truetype")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url("../assets/fonts/BarlowSemiCondensed-Bold.ttf") format("truetype")}
+/* Clima do jogo: folha de caderno, lápis de cor e o contorno escuro dos botões do Rabisco Bravo. */
+:root{
+  color-scheme:light;
+  --paper:#fff8e3; --paper-2:#fdeec6; --line:#f0dfb2; --ink:#2b1b40; --ink-2:#5a4a70;
+  --red:#ff5a52; --orange:#ff9a2e; --yellow:#ffd13b; --green:#49c46b; --blue:#35b6ff; --purple:#8b5cf6; --pink:#ff6fae;
+  --f-title:"Fredoka",ui-rounded,"Arial Rounded MT Bold","Trebuchet MS","Segoe UI",sans-serif;
+  --f-text:"Barlow Semi Condensed","Segoe UI",Roboto,system-ui,sans-serif;
+  --gut:max(16px,env(safe-area-inset-left,0px));
+  --ease:cubic-bezier(.2,.75,.2,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--ink)}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.6 var(--f-text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%;height:auto}
+a{color:#6a35d9}
+button{font:inherit;color:inherit}
+p{margin:0}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-80px;z-index:200;background:var(--ink);color:var(--paper);padding:10px 14px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:var(--gut)}
+/* folha quadriculada, só em CSS */
+.paper{background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/34px 100%,var(--paper)}
+
+/* topo: escuro, porque o logo da GDM só funciona no escuro */
+.top{position:sticky;top:0;z-index:50;background:rgba(43,27,64,.95);color:#fff;border-bottom:4px solid var(--yellow)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.back{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;min-height:44px;padding-right:6px}
+.back img{width:64px}
+.back span{font-size:.92rem;opacity:.92}
+.lang{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;min-width:46px;min-height:44px;font-weight:700;letter-spacing:.06em;color:#fff;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+
+/* rabisco de lápis de cor */
+.rab{position:absolute;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:9;opacity:.6}
+
+/* começo */
+.hero{position:relative;isolation:isolate;overflow:hidden;padding-block:clamp(26px,5vw,60px) clamp(52px,7vw,84px)}
+.hero .rab{z-index:-1}
+.hero .r1{left:-30px;top:-16px;width:min(520px,70vw);stroke:var(--orange)}
+.hero .r2{right:-40px;bottom:-22px;width:min(560px,80vw);stroke:var(--blue)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,52px);align-items:center}
+.copy{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:#fff;border:3px solid var(--ink);font-weight:700;font-size:.9rem;line-height:1.25}
+.badge i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--green)}
+.marca{margin:0;line-height:0}
+.marca img{width:min(430px,82vw)}
+.lead{max-width:44ch;font-size:clamp(1.08rem,1.7vw,1.24rem);line-height:1.5}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:16px;border:3px solid var(--ink);background:var(--green);box-shadow:0 5px 0 var(--ink);color:var(--ink);font:600 1.1rem/1.1 var(--f-title);text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--ink)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.b2{background:#fff}
+.btn svg{width:18px;height:18px;fill:currentColor}
+/* foto colada com fita na folha */
+.foto{position:relative;margin:0;padding:12px 12px 10px;background:#fff;border:3px solid var(--ink);border-radius:10px;transform:rotate(1.6deg);box-shadow:0 14px 30px rgba(43,27,64,.2)}
+.foto img{width:100%;border-radius:4px}
+.foto figcaption{padding:9px 4px 0;font:500 1rem/1.3 var(--f-title);text-align:center}
+.foto::before,.foto::after{content:"";position:absolute;top:-15px;width:104px;height:28px;background:rgba(255,209,59,.85);transform:rotate(-7deg)}
+.foto::before{left:18px}
+.foto::after{right:18px;transform:rotate(6deg);background:rgba(255,111,174,.8)}
+.foto .toco{position:absolute;left:-58px;bottom:-40px;width:132px;height:132px}
+
+/* seções */
+section{position:relative;padding-block:clamp(52px,7vw,88px)}
+h2{position:relative;display:inline-block;margin:0 0 20px;font:700 clamp(2rem,5vw,3.1rem)/1.05 var(--f-title);text-wrap:balance}
+h2::after{content:"";position:absolute;left:0;right:-6px;bottom:-12px;height:11px;background:var(--c,var(--orange));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8C30 2 52 10 84 5s60 5 112-1M20 10c50-5 90 1 150-3' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8C30 2 52 10 84 5s60 5 112-1M20 10c50-5 90 1 150-3' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+h3{margin:0;font:600 1.3rem/1.15 var(--f-title)}
+.intro{max-width:62ch;font-size:1.1rem;color:var(--ink-2);margin:6px 0 clamp(24px,4vw,38px)}
+.card{background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink)}
+.obs{margin-top:16px;font-size:1rem;color:var(--ink-2);max-width:70ch}
+
+/* vídeo */
+.filme{background:var(--ink);color:#fff;overflow:hidden}
+.filme .rab{right:-20px;top:-10px;width:min(480px,70vw);stroke:var(--pink);opacity:.45}
+.filme .intro,.filme .obs{color:#d9cdea}
+.tela{position:relative;border:4px solid var(--yellow);border-radius:20px;overflow:hidden;background:#000}
+.tela video{width:100%;aspect-ratio:16/9;background:#000}
+.toca{position:absolute;left:50%;top:50%;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:4px solid var(--ink);background:var(--yellow);box-shadow:0 6px 0 var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .15s}
+.toca:hover{transform:scale(1.07)}
+.toca[hidden]{display:none}
+.toca svg{width:42px;height:42px;margin-left:6px;fill:var(--ink)}
+
+/* como se joga */
+.passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:p}
+.passos li{counter-increment:p;position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 14px 18px}
+.passos li::before{content:counter(p);position:absolute;left:-12px;top:-22px;z-index:1;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--c);font:700 1.35rem/1 var(--f-title)}
+.passos img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:2px solid var(--ink)}
+.passos p{color:var(--ink-2);font-size:1.02rem;line-height:1.5}
+.riscos{margin:clamp(34px,5vw,54px) 0 0}
+.riscos>h3{font-size:1.6rem;margin-bottom:16px}
+.riscos ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+.riscos li{padding:10px 8px 14px;text-align:center;line-height:1.25}
+.riscos svg{width:100%;height:auto;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.riscos b{display:block;font:600 1.2rem/1.1 var(--f-title)}
+.riscos span{font-size:.95rem;color:var(--ink-2)}
+
+/* lápis */
+.lapis{background:var(--paper-2)}
+.caixa{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:stretch}
+.cores{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.cores button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:8px 4px 10px;border:3px solid var(--ink);border-radius:16px;background:#fff;cursor:pointer;font:600 .98rem/1.1 var(--f-title);transition:transform .12s}
+.cores button img{width:74px;height:74px}
+.cores button:hover{transform:translateY(-2px)}
+.cores button[aria-pressed="true"]{background:var(--c);box-shadow:0 4px 0 var(--ink)}
+.ficha{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:18px;align-items:center;padding:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,#fff),#fff 72%)}
+.ficha>img{width:min(256px,100%);justify-self:center}
+.ficha .el{display:inline-block;margin:8px 0 10px;padding:4px 12px;border-radius:999px;border:2px solid var(--ink);background:var(--c);font:600 .92rem/1.2 var(--f-title)}
+.ficha h3{font-size:1.7rem}
+.ficha p{line-height:1.45}
+.golpe{margin-top:14px;padding-top:14px;border-top:3px dotted var(--ink)}
+.golpe small{display:block;font-weight:700;font-size:.92rem;color:var(--ink-2)}
+.golpe b{font:600 1.25rem/1.2 var(--f-title)}
+
+/* formas prontas */
+.formas .wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.formas .trinta{padding:clamp(10px,2vw,22px)}
+.fone{margin:0;padding:9px;border-radius:28px;background:var(--ink);max-width:290px;width:100%}
+.fone img{width:100%;border-radius:20px}
+.fone figcaption{padding:10px 6px 6px;color:#fff;font-size:.96rem;line-height:1.35;text-align:center}
+
+/* campanha e patentes */
+.mapa{background:#e4f5ff}
+.caps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cap{overflow:hidden;display:flex;flex-direction:column}
+.cap img{width:100%;aspect-ratio:2/1;object-fit:cover;border-bottom:3px solid var(--ink)}
+.cap div{flex:1;padding:12px 16px 16px;background:linear-gradient(90deg,var(--c) 0 10px,transparent 10px);padding-left:26px}
+.cap p{color:var(--ink-2)}
+.patentes{margin-top:clamp(34px,5vw,54px);padding:22px;background:#fff8e6}
+.patentes ol{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.patentes li{text-align:center;font:600 1.05rem/1.2 var(--f-title)}
+.patentes img{width:84px;margin:0 auto 4px}
+.patentes p{color:var(--ink-2);max-width:74ch}
+
+/* telas e estado */
+.telas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;justify-items:center}
+.estado{background:#f1eaff}
+.listas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.listas .card{padding:20px 22px 22px}
+.listas ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.listas li{position:relative;padding-left:30px;line-height:1.45}
+.listas li::before{content:"";position:absolute;left:0;top:.18em;width:19px;height:19px;border:2.5px solid var(--ink);border-radius:5px;background:#fff}
+.ok li::before{background:var(--green)}
+.ok li::after{content:"";position:absolute;left:6.5px;top:.36em;width:5px;height:9px;border:solid var(--ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
+.honesto{margin-top:18px;padding:18px 22px;background:var(--yellow)}
+.marcos{margin:24px 0 0;list-style:none;padding:0;display:flex;flex-direction:column;gap:9px}
+.marcos li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px}
+.marcos time{font-weight:700}
+
+footer{background:var(--ink);color:#d9cdea;padding-block:32px 40px;font-size:.95rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+footer img{width:110px}
+footer a{color:#fff;display:inline-block;padding-block:8px}
+
+@media (max-width:980px){
+  .hero .wrap,.caixa{grid-template-columns:minmax(0,1fr)}
+  .foto{margin-right:6px}
+  .foto .toco{left:-14px;bottom:-46px;width:92px;height:92px}
+  .passos,.telas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .passos{gap:26px 18px}
+  .riscos ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .patentes ol{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
+}
+@media (max-width:700px){
+  body{font-size:16.5px}
+  .formas .wrap{grid-template-columns:minmax(0,1fr)}
+  .formas .fone{margin-inline:auto;order:2}
+  .caps{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .cap div{padding:10px 10px 12px 20px}
+  .cap p{font-size:.97rem;line-height:1.35}
+  .listas{grid-template-columns:minmax(0,1fr)}
+  .toca{width:76px;height:76px;margin:-38px 0 0 -38px}.toca svg{width:34px;height:34px}
+}
+@media (max-width:520px){
+  .back span{display:none}
+  .btn{flex:1 1 150px;padding-inline:12px;white-space:nowrap}
+  .foto figcaption{padding-left:66px}
+  .cores{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ficha{grid-template-columns:minmax(0,1fr);text-align:center}
+  .ficha>img{width:190px}
+  .riscos ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .riscos li:last-child{grid-column:1/-1}.riscos li:last-child svg{width:50%}
+  .passos li{padding:10px 10px 14px}
+  .passos h3{font-size:1.15rem}
+  .passos p{font-size:.98rem}
+  .telas{gap:12px}.fone{padding:7px;border-radius:22px}.fone img{border-radius:16px}.fone figcaption{font-size:.9rem}
+  .marcos li{grid-template-columns:92px minmax(0,1fr)}
+  .patentes{padding:18px 12px}.patentes li{font-size:.95rem}.patentes img{width:72px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="../index.html?jogo=rb" data-back><img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM"><span data-i18n="back">◂ Voltar ao estúdio</span></a>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="pt" aria-pressed="true" lang="pt-BR">PT</button>
+      <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero paper" aria-labelledby="titulo">
+  <svg class="rab r1" viewBox="0 0 520 130" aria-hidden="true"><path d="M8 20 34 112 58 14 88 104 108 18 140 96 160 12 192 88 214 16 244 78 266 12 296 66 316 14 344 56 366 12 396 44 420 14 446 34 470 12"/></svg>
+  <svg class="rab r2" viewBox="0 0 520 130" aria-hidden="true"><path d="M20 118 46 96 70 120 98 84 122 118 150 72 176 116 206 60 232 118 262 46 288 114 318 36 344 118 374 26 400 116 432 18 456 118 488 10 512 112"/></svg>
+  <div class="wrap">
+    <div class="copy">
+      <span class="badge"><i aria-hidden="true"></i><span data-i18n="badge">Em desenvolvimento · versão 0.4 para Android</span></span>
+      <h1 class="marca" id="titulo"><img src="../assets/rb-logo-720.webp" width="720" height="373" alt="Rabisco Bravo" fetchpriority="high"></h1>
+      <p class="lead" data-i18n="lead">Desenhe um bicho e ele vira 3D na hora. Na luta, risque em cima dele: cada risco vira chifre, perna, escudo ou asa, e o combate muda.</p>
+      <div class="cta">
+        <a class="btn" href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg><span data-i18n="cta1">Ver o vídeo</span></a>
+        <a class="btn b2" href="#como" data-i18n="cta2">Como se joga</a>
+      </div>
+    </div>
+    <figure class="foto">
+      <img src="../assets/rb-luta-estadio-1280.webp" width="1280" height="720" alt="Um dinossauro verde e um coelho roxo coberto de raios se encaram no estádio, com torcida de giz de cera" data-i18n-alt="foto.alt">
+      <figcaption data-i18n="foto.cap">Cena do jogo: Dino contra Zapelho, no Grande Estádio</figcaption>
+      <img class="toco" src="../assets/rb-toco.webp" width="256" height="256" alt="">
+    </figure>
+  </div>
+</section>
+
+<section class="filme" id="video" aria-labelledby="h-video">
+  <svg class="rab" viewBox="0 0 520 130" aria-hidden="true"><path d="M8 20 34 112 58 14 88 104 108 18 140 96 160 12 192 88 214 16 244 78 266 12 296 66 316 14 344 56 366 12 396 44 420 14 446 34 470 12"/></svg>
+  <div class="wrap">
+    <h2 id="h-video" style="--c:var(--pink)" data-i18n="v.h">Do risco à luta em 43 segundos</h2>
+    <p class="intro" data-i18n="v.p">Tudo gravado dentro do próprio jogo, com as músicas e os sons dele.</p>
+    <div class="tela">
+      <video id="filme" controls preload="none" playsinline width="1920" height="1080" poster="../assets/rb-trailer-capa.webp" src="../assets/rb-trailer.mp4" aria-label="Vídeo do Rabisco Bravo" data-i18n-aria="v.aria"></video>
+      <button type="button" class="toca" id="toca" aria-label="Tocar o vídeo, 43 segundos, com som" data-i18n-aria="v.play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.4c0-1 1-1.6 1.9-1.1l13 8.6c.8.5.8 1.7 0 2.2l-13 8.6c-.9.5-1.9-.1-1.9-1.1z"/></svg></button>
+    </div>
+    <p class="obs" data-i18n="v.obs">O vídeo tem 14 MB e só baixa quando você aperta o botão.</p>
+  </div>
+</section>
+
+<section class="paper" id="como" aria-labelledby="h-como">
+  <div class="wrap">
+    <h2 id="h-como" data-i18n="c.h">Como se joga</h2>
+    <p class="intro" data-i18n="c.p">Celular em pé e um dedo. Você cria o bicho no caderno, dá vida a ele e vai para a arena.</p>
+    <ol class="passos">
+      <li class="card" style="--c:var(--orange)"><img src="../assets/rb-tela-desenha.webp" width="540" height="960" alt="Tela do caderno: um risco começa a formar o corpo do bicho" data-i18n-alt="p1.alt" loading="lazy"><h3 data-i18n="p1.h">Desenhe o corpo</h3><p data-i18n="p1.p">Qualquer contorno fechado serve. Ao soltar o dedo, o desenho enche e vira 3D. Se preferir, comece por uma forma pronta.</p></li>
+      <li class="card" style="--c:var(--purple)"><img src="../assets/rb-tela-lapis.webp" width="540" height="960" alt="Tela de lápis: um gato de galáxia, com o golpe Buraco negro descrito embaixo" data-i18n-alt="p2.alt" loading="lazy"><h3 data-i18n="p2.h">Escolha o lápis</h3><p data-i18n="p2.p">A cor é o poder. O lápis muda a pele do bicho, o efeito de cada acerto e o golpe especial.</p></li>
+      <li class="card" style="--c:var(--red)"><img src="../assets/rb-tela-luta1.webp" width="540" height="960" alt="Luta: um risco reto em cima da pizza de raios vira chifre" data-i18n-alt="p3.alt" loading="lazy"><h3 data-i18n="p3.h">Risque na luta</h3><p data-i18n="p3.p">Risque em cima do seu bicho e a parte nasce na hora, já batendo ou defendendo. Cada risco gasta tinta, que volta aos poucos.</p></li>
+      <li class="card" style="--c:var(--blue)"><img src="../assets/rb-tela-luta3.webp" width="540" height="960" alt="Luta: Brasinha solta um sopro de fogo no rival" data-i18n-alt="p4.alt" loading="lazy"><h3 data-i18n="p4.h">Solte o golpe</h3><p data-i18n="p4.p">Com tinta guardada, aperte o botão do lápis: sopro de fogo, tempestade, buraco negro. Vence quem zerar a vida do outro.</p></li>
+    </ol>
+
+    <div class="riscos">
+      <h3 data-i18n="r.h">Sete riscos, sete partes</h3>
+      <ul>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><path d="M76 38 112 24" stroke="#ff9a2e" stroke-width="8"/></svg><b data-i18n="r1.b">Chifre</b><span data-i18n="r1.s">risco reto</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><path d="M54 66v22" stroke="#49c46b" stroke-width="8"/></svg><b data-i18n="r2.b">Perna</b><span data-i18n="r2.s">risco para baixo</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><path d="M94 20c16 14 16 38 0 52" stroke="#35b6ff" stroke-width="8"/></svg><b data-i18n="r3.b">Escudo</b><span data-i18n="r3.s">curva na frente</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><circle cx="100" cy="48" r="11" stroke="#ff5a52" stroke-width="7"/></svg><b data-i18n="r4.b">Punho</b><span data-i18n="r4.s">bolinha na frente</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><path d="M28 56 6 66" stroke="#ff6fae" stroke-width="8"/></svg><b data-i18n="r5.b">Cauda</b><span data-i18n="r5.s">reto para trás</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><circle cx="24" cy="22" r="12" stroke="#8b5cf6" stroke-width="7"/></svg><b data-i18n="r6.b">Asa</b><span data-i18n="r6.s">bolinha nas costas</span></li>
+        <li class="card"><svg viewBox="0 0 120 92" aria-hidden="true"><use href="#corpo"/><path d="M80 34 92 18l5 17 14-18" stroke="#e2ac00" stroke-width="7"/></svg><b data-i18n="r7.b">Raio</b><span data-i18n="r7.s">zigue-zague</span></li>
+      </ul>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="corpo"><path d="M54 18c20 0 30 12 30 27S72 70 54 70 24 60 24 45s10-27 30-27z" fill="#fdeec6" stroke="#2b1b40" stroke-width="4"/><circle cx="60" cy="38" r="7" fill="#fff" stroke="#2b1b40" stroke-width="2.5"/><circle cx="75" cy="38" r="6" fill="#fff" stroke="#2b1b40" stroke-width="2.5"/><circle cx="62" cy="39" r="2.6" fill="#2b1b40"/><circle cx="76.5" cy="39" r="2.4" fill="#2b1b40"/><path d="M62 54c5 4 10 3 13-1" stroke="#2b1b40" stroke-width="3" fill="none"/></g></defs></svg>
+    </div>
+  </div>
+</section>
+
+<section class="lapis" id="lapis" aria-labelledby="h-lapis">
+  <div class="wrap">
+    <h2 id="h-lapis" style="--c:var(--purple)" data-i18n="l.h">Onze lápis, onze jeitos de lutar</h2>
+    <p class="intro" data-i18n="l.p">O mesmo bicho muda de corpo e de golpe quando você troca o lápis. Toque num deles para comparar.</p>
+    <div class="caixa">
+      <div class="cores" id="cores" role="group" aria-label="Escolha o lápis" data-i18n-aria="l.pick"></div>
+      <div class="card ficha" id="ficha" aria-live="polite" style="--c:#ff6a1f">
+        <img id="f-img" src="../assets/rb-lapis-fogo.webp" width="256" height="256" alt="Bicho feito com o Lápis Brasa">
+        <div>
+          <h3 id="f-nome">Lápis Brasa</h3>
+          <span class="el" id="f-el">Fogo</span>
+          <p id="f-desc">Cada acerto queima por 3 segundos.</p>
+          <div class="golpe"><small data-i18n="l.golpe">Golpe especial</small><b id="f-golpe">Sopro de fogo</b><p id="f-gdesc">Rajada de chamas na frente. Escudo segura.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper formas" aria-labelledby="h-formas">
+  <div class="wrap">
+    <figure class="fone"><img src="../assets/rb-tela-formas.webp" width="540" height="960" alt="Tela Formas prontas, na aba Monstros: Olhão, Fantasma, Geleia, Robô, Alien, Abóbora, Diabinho e Peludo" data-i18n-alt="f.alt" loading="lazy"><figcaption data-i18n="f.cap">Bichos, monstros e coisas, inteiros ou só o corpo.</figcaption></figure>
+    <div>
+      <h2 id="h-formas" style="--c:var(--green);max-width:9.2em" data-i18n="f.h">Não sabe desenhar? Sem problema</h2>
+      <p class="intro" data-i18n="f.p">São 30 formas prontas, de gato a pizza, e 10 partes para encaixar. Depois é só pintar, trocar olhos e boca e pôr um enfeite.</p>
+      <div class="card trinta"><img src="../assets/rb-formas-30.webp" width="960" height="800" alt="As 30 formas prontas do jogo, entre elas abóbora, alien, aranha, banana, cachorro, dinossauro, foguete, gato, pinguim, pizza, robô e sorvete" data-i18n-alt="f.alt30" loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="mapa" aria-labelledby="h-mapa">
+  <div class="wrap">
+    <h2 id="h-mapa" style="--c:var(--blue)" data-i18n="m.h">Campanha: 6 capítulos e 48 lutas</h2>
+    <p class="intro" data-i18n="m.p">O caminho começa na carteira da escola e termina no Grande Estádio. Cada luta vale até três estrelas.</p>
+    <div class="caps">
+      <div class="card cap" style="--c:#ffb52e"><img src="../assets/rb-cap-0.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m1.h">Carteira</h3><p data-i18n="m1.p">A mesa da escola.</p></div></div>
+      <div class="card cap" style="--c:#5cc75a"><img src="../assets/rb-cap-1.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m2.h">Quintal</h3><p data-i18n="m2.p">Mato alto, bicho bravo.</p></div></div>
+      <div class="card cap" style="--c:#38b6e8"><img src="../assets/rb-cap-2.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m3.h">Banheira</h3><p data-i18n="m3.p">Espuma até o teto.</p></div></div>
+      <div class="card cap" style="--c:#ff6fa8"><img src="../assets/rb-cap-3.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m4.h">Festa</h3><p data-i18n="m4.p">O bolo é um ringue.</p></div></div>
+      <div class="card cap" style="--c:#7a5cf0"><img src="../assets/rb-cap-4.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m5.h">Gaveta Escura</h3><p data-i18n="m5.p">Onde some tudo.</p></div></div>
+      <div class="card cap" style="--c:#ff5a52"><img src="../assets/rb-cap-5.webp" width="640" height="320" alt="" loading="lazy"><div><h3 data-i18n="m6.h">Grande Estádio</h3><p data-i18n="m6.p">Oito campeões, uma taça.</p></div></div>
+    </div>
+    <div class="card patentes">
+      <h3 data-i18n="pt.h">Sete patentes, de Bronze a Bravo</h3>
+      <p data-i18n="pt.p">Na Liga, cada vitória dá pontos para subir de patente. Hoje os rivais são treinos do computador e bichos que amigos mandam por código: não há partida pela internet.</p>
+      <ol>
+        <li><img src="../assets/rb-patente-0.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.0">Bronze</span></li>
+        <li><img src="../assets/rb-patente-1.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.1">Prata</span></li>
+        <li><img src="../assets/rb-patente-2.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.2">Ouro</span></li>
+        <li><img src="../assets/rb-patente-3.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.3">Platina</span></li>
+        <li><img src="../assets/rb-patente-4.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.4">Épico</span></li>
+        <li><img src="../assets/rb-patente-5.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.5">Lendário</span></li>
+        <li><img src="../assets/rb-patente-6.webp" width="150" height="150" alt="" loading="lazy"><span data-i18n="pt.6">Bravo</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="paper" aria-labelledby="h-telas">
+  <div class="wrap">
+    <h2 id="h-telas" style="--c:var(--red)" data-i18n="t.h">Telas do jogo</h2>
+    <p class="intro" data-i18n="t.p">Capturas da versão 0.4, sem retoque.</p>
+    <div class="telas">
+      <figure class="fone"><img src="../assets/rb-tela-vira3d.webp" width="540" height="960" alt="Um bicho de fogo salta da folha do caderno sobre a mesa de madeira" data-i18n-alt="t1.alt" loading="lazy"><figcaption data-i18n="t1.cap">Dar vida: o desenho pula para fora da folha.</figcaption></figure>
+      <figure class="fone"><img src="../assets/rb-tela-luta2.webp" width="540" height="960" alt="Luta no estádio: um buraco negro puxa o alien Zorg" data-i18n-alt="t2.alt" loading="lazy"><figcaption data-i18n="t2.cap">Buraco negro, o golpe do Lápis Galáxia.</figcaption></figure>
+      <figure class="fone"><img src="../assets/rb-tela-mapa.webp" width="540" height="960" alt="Mapa da campanha na Banheira, com a trilha de rivais e as estrelas de cada luta" data-i18n-alt="t3.alt" loading="lazy"><figcaption data-i18n="t3.cap">O mapa da campanha, passando pela Banheira.</figcaption></figure>
+      <figure class="fone"><img src="../assets/rb-tela-patente.webp" width="540" height="960" alt="Tela da Liga com dois treinos do computador e a lista de patentes e prêmios" data-i18n-alt="t4.alt" loading="lazy"><figcaption data-i18n="t4.cap">A Liga, com o prêmio de cada patente.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="estado" id="agora" aria-labelledby="h-agora">
+  <div class="wrap">
+    <h2 id="h-agora" style="--c:var(--purple)" data-i18n="a.h">Em que pé está</h2>
+    <p class="intro" data-i18n="a.p">O Rabisco Bravo está na versão 0.4 para Android. Já dá para jogar do começo ao fim, mas ele ainda está em desenvolvimento e pode mudar bastante.</p>
+    <div class="listas">
+      <div class="card ok"><h3 data-i18n="a.okh">Pronto</h3><ul>
+        <li data-i18n="a.ok1">Desenho que vira 3D, 30 formas prontas e 10 partes de encaixar</li>
+        <li data-i18n="a.ok2">Onze lápis, cada um com seu golpe especial</li>
+        <li data-i18n="a.ok3">Campanha com 6 capítulos e 48 lutas</li>
+        <li data-i18n="a.ok4">Liga contra o computador, com sete patentes</li>
+        <li data-i18n="a.ok5">Duelo de dois no mesmo celular, no mesmo Wi-Fi ou por código</li>
+        <li data-i18n="a.ok6">Funciona sem internet</li>
+      </ul></div>
+      <div class="card"><h3 data-i18n="a.tdh">Falta</h3><ul>
+        <li data-i18n="a.td1">Testar em celulares de verdade: desempenho, toque e som</li>
+        <li data-i18n="a.td2">Chamar os primeiros jogadores para um teste fechado</li>
+        <li data-i18n="a.td3">Preparar a página e a publicação na Play Store</li>
+        <li data-i18n="a.td4">Traduzir o jogo: hoje ele está só em português</li>
+      </ul></div>
+    </div>
+    <p class="card honesto" data-i18n="a.hon"><b>Ainda não dá para baixar.</b> O jogo não está na Play Store e não tem data de lançamento. Quando tiver, a notícia sai aqui.</p>
+    <ol class="marcos" aria-label="Marcos" data-i18n-aria="a.log">
+      <li><time datetime="2026-12-27">27/12/2026</time><span data-i18n="d1">Versão 0.1: o desenho já vira bicho 3D e luta.</span></li>
+      <li><time datetime="2026-12-28">28/12/2026</time><span data-i18n="d2">Versão 0.2: ateliê e cenários novos, e três riscos a mais.</span></li>
+      <li><time datetime="2026-12-31">31/12/2026</time><span data-i18n="d3">Versão 0.3: campanha em mapa, golpes dos lápis, Liga, patentes e duelo de dois.</span></li>
+      <li><time datetime="2026-12-31">31/12/2026</time><span data-i18n="d4">Versão 0.4: 30 formas prontas e 10 partes de encaixar.</span></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="../assets/gdm-logo-256.webp" width="256" height="158" alt="GDM Game Development Studio" loading="lazy">
+    <a href="mailto:gamedevm.ltda@gmail.com">gamedevm.ltda@gmail.com</a>
+    <a href="../index.html?jogo=rb" data-back data-i18n="foot.b">Voltar ao estúdio</a>
+    <p data-i18n="foot">© 2026 GDM Game Development Studio. Este site não usa cookies nem rastreamento.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var EN = {
+    "skip":"Skip to content","back":"◂ Back to the studio","badge":"In development · version 0.4 for Android",
+    "lead":"Draw a creature and it turns 3D on the spot. In a fight, scribble on top of it: every stroke becomes a horn, a leg, a shield or a wing, and the battle changes.",
+    "cta1":"Watch the video","cta2":"How to play",
+    "foto.alt":"A green dinosaur and a purple rabbit covered in lightning face off in the stadium, cheered on by crayons","foto.cap":"In-game scene: Dino against Zapelho in the Grand Stadium",
+    "v.h":"From scribble to fight in 43 seconds","v.p":"All recorded inside the game itself, with its own music and sounds. The captions are in Portuguese.",
+    "v.aria":"Rabisco Bravo video","v.play":"Play the video, 43 seconds, with sound","v.obs":"The video is 14 MB and only downloads when you press the button.",
+    "c.h":"How to play","c.p":"Phone upright and one finger. You create your creature in the notebook, bring it to life and head for the arena.",
+    "p1.h":"Draw the body","p1.p":"Any closed outline works. Lift your finger and the drawing puffs up into 3D. Or start from a ready-made shape.","p1.alt":"Notebook screen: a stroke starts to form the creature's body",
+    "p2.h":"Pick your pencil","p2.p":"Color is power. The pencil changes the creature's skin, what each hit does and its special move.","p2.alt":"Pencil screen: a galaxy cat, with the Black hole move described below",
+    "p3.h":"Scribble in the fight","p3.p":"Draw on top of your creature and the part grows right away, already attacking or defending. Each stroke uses ink, which refills over time.","p3.alt":"Fight: a straight stroke on the lightning pizza turns into a horn",
+    "p4.h":"Unleash the move","p4.p":"With ink saved up, press the pencil button: fire breath, storm, black hole. Empty your rival's health to win.","p4.alt":"Fight: Brasinha breathes fire on its rival",
+    "r.h":"Seven strokes, seven parts",
+    "r1.b":"Horn","r1.s":"straight stroke","r2.b":"Leg","r2.s":"downward stroke","r3.b":"Shield","r3.s":"curve in front","r4.b":"Fist","r4.s":"small loop in front","r5.b":"Tail","r5.s":"straight backwards","r6.b":"Wing","r6.s":"small loop on the back","r7.b":"Bolt","r7.s":"zigzag",
+    "l.h":"Eleven pencils, eleven ways to fight","l.p":"The same creature gets a new body and a new move when you swap pencils. Tap one to compare.","l.pick":"Pick a pencil","l.golpe":"Special move",
+    "f.h":"Can't draw? No problem","f.p":"There are 30 ready-made shapes, from cat to pizza, and 10 parts to snap on. Then just paint it, swap the eyes and mouth and add an accessory.",
+    "f.alt":"Ready-made shapes screen, Monsters tab: eight monsters to choose from","f.cap":"Animals, monsters and things, whole or body only.",
+    "f.alt30":"The game's 30 ready-made shapes, including pumpkin, alien, spider, banana, dog, dinosaur, rocket, cat, penguin, pizza, robot and ice cream",
+    "m.h":"Campaign: 6 chapters and 48 fights","m.p":"The road starts on a school desk and ends in the Grand Stadium. Each fight is worth up to three stars.",
+    "m1.h":"School Desk","m1.p":"Where it all starts.","m2.h":"Backyard","m2.p":"Tall grass, wild creatures.","m3.h":"Bathtub","m3.p":"Foam up to the ceiling.","m4.h":"Party","m4.p":"The cake is a ring.","m5.h":"Dark Drawer","m5.p":"Where everything gets lost.","m6.h":"Grand Stadium","m6.p":"Eight champions, one cup.",
+    "pt.h":"Seven ranks, from Bronze to Bravo","pt.p":"In the League, every win gives points to climb the ranks. Today your rivals are computer trainers and creatures your friends send by code: there are no matches over the internet.",
+    "pt.0":"Bronze","pt.1":"Silver","pt.2":"Gold","pt.3":"Platinum","pt.4":"Epic","pt.5":"Legendary","pt.6":"Bravo",
+    "t.h":"Game screens","t.p":"Captures from version 0.4, not retouched. The game is in Portuguese for now.",
+    "t1.alt":"A fire creature leaps off the notebook page onto the wooden desk","t1.cap":"Coming to life: the drawing jumps off the page.",
+    "t2.alt":"Fight in the stadium: a black hole pulls in the alien Zorg","t2.cap":"Black hole, the Galaxy Pencil's move.",
+    "t3.alt":"Campaign map in the Bathtub, with the trail of rivals and the stars from each fight","t3.cap":"The campaign map, crossing the Bathtub.",
+    "t4.alt":"League screen with two computer trainers and the list of ranks and prizes","t4.cap":"The League, with the prize for each rank.",
+    "a.h":"Where it stands","a.p":"Rabisco Bravo is at version 0.4 for Android. It can already be played from start to finish, but it is still in development and may change a lot.",
+    "a.okh":"Done","a.ok1":"Drawings that turn 3D, 30 ready-made shapes and 10 snap-on parts","a.ok2":"Eleven pencils, each with its own special move","a.ok3":"A campaign with 6 chapters and 48 fights","a.ok4":"A League against the computer, with seven ranks","a.ok5":"Two-player duels on the same phone, on the same Wi-Fi or by code","a.ok6":"Works offline",
+    "a.tdh":"Still to do","a.td1":"Testing on real phones: performance, touch and sound","a.td2":"Inviting the first players to a closed test","a.td3":"Preparing the Play Store page and release","a.td4":"Translating the game: today it is in Portuguese only",
+    "a.hon":"<b>You can't download it yet.</b> The game is not on the Play Store and has no release date. When it does, the news will be here.",
+    "a.log":"Milestones","d1":"Version 0.1: drawings already turn into 3D creatures and fight.","d2":"Version 0.2: new workshop and arenas, and three more strokes.","d3":"Version 0.3: campaign map, pencil moves, League, ranks and two-player duels.","d4":"Version 0.4: 30 ready-made shapes and 10 snap-on parts.",
+    "foot.b":"Back to the studio","foot":"© 2026 GDM Game Development Studio. This site uses no cookies and no tracking."
+  };
+  /* os onze lápis, com os textos do próprio jogo: id, cor, [nome, elemento, efeito, golpe, o que o golpe faz] em PT e EN */
+  var LAPIS = [
+    ["comum","#fff3d6",["Grafite","Rabisco","O primeiro lápis. Sem fraqueza nenhuma.","Fica gigante","Cresce por 5 segundos: bate mais e apanha menos."],["Graphite","Scribble","The first pencil. No weaknesses at all.","Goes giant","Grows for 5 seconds: hits harder and takes less."]],
+    ["fogo","#ff8a4a",["Brasa","Fogo","Cada acerto queima por 3 segundos.","Sopro de fogo","Rajada de chamas na frente. Escudo segura."],["Ember","Fire","Every hit burns for 3 seconds.","Fire breath","A blast of flames straight ahead. A shield stops it."]],
+    ["gelo","#7fdcff",["Geada","Gelo","Acertos deixam o rival lento.","Nevasca","Congela quem está no chão. Pule para escapar."],["Frost","Ice","Hits slow your rival down.","Blizzard","Freezes anyone on the ground. Jump to escape."]],
+    ["choque","#ffe23a",["Trovão","Raio","A cada 3 acertos, o rival fica tonto.","Tempestade","Quatro raios caem onde o rival está."],["Thunder","Lightning","Every 3 hits, your rival gets dizzy.","Storm","Four bolts strike where your rival stands."]],
+    ["veneno","#8be04a",["Gosma","Veneno","Tira vida aos poucos e acumula.","Nuvem de gosma","Deixa uma nuvem que envenena e atrasa."],["Slime","Poison","Drains health bit by bit, and it stacks.","Slime cloud","Leaves a cloud that poisons and slows."]],
+    ["cristal","#d3a4ff",["Cristal","Cristal","Às vezes o acerto vale 80% a mais.","Prisma","Cinco cacos de cristal voam no rival."],["Crystal","Crystal","Sometimes a hit does 80% more.","Prism","Five crystal shards fly at your rival."]],
+    ["borracha","#ff9fd2",["Chiclete","Chiclete","Joga o rival para longe com o dobro da força.","Quica-quica","Quica três vezes em cima do rival."],["Bubblegum","Gum","Knocks your rival away twice as hard.","Boing-boing","Bounces three times on top of your rival."]],
+    ["vento","#8ff0dc",["Ventania","Vento","Acertos levantam o rival e devolvem tinta.","Tornado","Um redemoinho atravessa a arena, quebra escudo e joga para o alto."],["Gale","Wind","Hits lift your rival and give ink back.","Tornado","A whirlwind crosses the arena, breaks shields and tosses your rival up."]],
+    ["folha","#6fd46a",["Folha","Planta","Você se cura com parte do dano.","Cipó abraço","Prende o rival no chão e puxa vida dele."],["Leaf","Plant","You heal with part of the damage.","Vine hug","Pins your rival down and drains its health."]],
+    ["galaxia","#ab84ff",["Galáxia","Galáxia","A cada 4 acertos, uma estrela explode no rival.","Buraco negro","Puxa tudo para perto e explode."],["Galaxy","Galaxy","Every 4 hits, a star explodes on your rival.","Black hole","Pulls everything close and explodes."]],
+    ["arco","#ff9dc9",["Arco-íris","Arco-íris","Cada acerto troca de poder: fogo, gelo, raio, gosma.","Arco-íris","Um raio de todas as cores atravessa a arena."],["Rainbow","Rainbow","Every hit swaps powers: fire, ice, lightning, slime.","Rainbow","A beam of every color crosses the arena."]]
+  ];
+  var TITLE = {pt:document.title, en:"Rabisco Bravo · GDM Game Development Studio"};
+  var lang = "pt", quem = "fogo", store = [];
+  function $(id){ return document.getElementById(id); }
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ store.push([el,"html",el.innerHTML,el.getAttribute("data-i18n")]); });
+  document.querySelectorAll("[data-i18n-alt]").forEach(function(el){ store.push([el,"alt",el.alt,el.getAttribute("data-i18n-alt")]); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ store.push([el,"aria",el.getAttribute("aria-label"),el.getAttribute("data-i18n-aria")]); });
+
+  /* ---------- lápis ---------- */
+  LAPIS.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button"; b.dataset.id = p[0]; b.style.setProperty("--c", p[1]);
+    b.innerHTML = '<img src="../assets/rb-lapis-' + p[0] + '.webp" width="256" height="256" alt="" loading="lazy"><span></span>';
+    b.addEventListener("click", function(){ quem = p[0]; lapis(); });
+    $("cores").appendChild(b);
+  });
+  function lapis(){
+    LAPIS.forEach(function(p, i){
+      var t = p[lang === "en" ? 3 : 2], b = $("cores").children[i], on = p[0] === quem;
+      b.setAttribute("aria-pressed", String(on));
+      b.lastChild.textContent = t[0];
+      if (!on) return;
+      var nome = lang === "en" ? t[0] + " Pencil" : "Lápis " + t[0];
+      $("ficha").style.setProperty("--c", p[1]);
+      $("f-img").src = "../assets/rb-lapis-" + p[0] + ".webp";
+      $("f-img").alt = lang === "en" ? "Creature made with the " + nome : "Bicho feito com o " + nome;
+      $("f-nome").textContent = nome; $("f-el").textContent = t[1]; $("f-desc").textContent = t[2]; $("f-golpe").textContent = t[3]; $("f-gdesc").textContent = t[4];
+    });
+  }
+
+  function setLang(l){
+    lang = l;
+    store.forEach(function(s){
+      var v = l === "en" && EN[s[3]] !== undefined ? EN[s[3]] : s[2];
+      if (s[1] === "html") s[0].innerHTML = v; else if (s[1] === "alt") s[0].alt = v; else s[0].setAttribute("aria-label", v);
+    });
+    document.documentElement.lang = l === "en" ? "en" : "pt-BR";
+    document.title = TITLE[l];
+    document.querySelectorAll(".lang button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
+    document.querySelectorAll("a[data-back]").forEach(function(a){ a.href = "../index.html?jogo=rb" + (l === "en" ? "&lang=en" : ""); });
+    try { history.replaceState(null, "", (l === "en" ? "?lang=en" : location.pathname) + location.hash); } catch(e) {}
+    lapis();
+  }
+  document.querySelectorAll(".lang button").forEach(function(b){ b.addEventListener("click", function(){ setLang(b.dataset.lang); }); });
+  lapis();
+  if (/[?&]lang=en\b/.test(location.search)) setLang("en");
+
+  /* ---------- vídeo: só baixa e só toca quando a pessoa pede ---------- */
+  var filme = $("filme"), toca = $("toca");
+  toca.addEventListener("click", function(){ toca.hidden = true; var p = filme.play(); if (p && p.catch) p.catch(function(){ toca.hidden = false; }); filme.focus({preventScroll:true}); });
+  filme.addEventListener("play", function(){ toca.hidden = true; });
+  filme.addEventListener("ended", function(){ toca.hidden = false; });
+})();
+</script>
+</body>
+</html>
