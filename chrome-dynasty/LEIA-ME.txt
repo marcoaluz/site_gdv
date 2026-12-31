@@ -29,7 +29,7 @@ https://SEU-ENDERECO/a/og-image.jpg . As redes sociais só mostram a imagem com 
 
 Trailer (topo da página)
 ------------------------
-O trailer fica no monitor do topo. Arquivos: a/trailer-pt.mp4 e a/trailer-en.mp4 (75 s), a/trailer-pt-15s.mp4 e
+O trailer fica no monitor do topo. Arquivos: a/trailer-pt.mp4 e a/trailer-en.mp4 (71 s), a/trailer-pt-15s.mp4 e
 a/trailer-en-15s.mp4 (15 s), a/trailer-pt-vertical.mp4 e a/trailer-en-vertical.mp4 (vertical), pôster
 a/trailer-poster.webp. O idioma escolhido no topo da página escolhe o arquivo PT ou EN.
 Nada carrega e nada toca sozinho: o vídeo só baixa e só toca (com som) quando o visitante aperta o play.
@@ -46,6 +46,8 @@ Fundo do topo e logo
 - a/logo-seal-*.webp, a/logo-480.webp, a/brand-cd-128.webp: o logo do jogo e a marca "CD", desenhados pelo próprio
   jogo (Godot) com fundo transparente. favicon-64.png = marca CD; icon-180.png = ícone do app.
 
-T-563: o botão de PC aponta para /baixar/demo-pc (endereço do próprio site). O vercel.json desta pasta
+T-702: de momento o site mostra só Android; o PC aparece como "Em breve" (windows: "" no LINKS). Para liberar o PC,
+escreva windows: "/baixar/demo-pc" e volte os textos de "PC em breve".
+T-563: o endereço do PC é /baixar/demo-pc (endereço do próprio site). O vercel.json desta pasta
 redireciona para o instalador no Release do repositório público de downloads. Para trocar o endereço do arquivo,
 mude só o vercel.json. Só funciona no site publicado na Vercel (não abrindo o index.html do computador).
