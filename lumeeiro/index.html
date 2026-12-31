@@ -19,8 +19,8 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="../assets/lm-icon-180.png">
-<link rel="apple-touch-icon" href="../assets/lm-icon-180.png">
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/lm-icone-64.png">
+<link rel="apple-touch-icon" href="../assets/lm-icone-180.png">
 <style>
 @font-face{font-family:"Young Serif";font-weight:400;font-display:swap;src:url("../assets/fonts/YoungSerif-Regular.ttf") format("truetype")}
 @font-face{font-family:"Figtree";font-weight:500;font-display:swap;src:url("../assets/fonts/Figtree-Medium.ttf") format("truetype")}
@@ -109,12 +109,12 @@ h3{margin:0;font:400 1.35rem/1.2 var(--f-title);color:var(--text)}
 /* o olhar: um facho que gira em volta dos olhos */
 .gaze{position:absolute;left:62%;top:30%;width:120%;height:46%;transform-origin:0 50%;transform:translateY(-50%) rotate(var(--a,20deg));background:linear-gradient(90deg,rgba(255,216,144,.5),rgba(255,179,71,.16) 60%,transparent);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%);pointer-events:none}
 .scene.seen .gaze{background:linear-gradient(90deg,rgba(255,120,90,.65),rgba(224,69,47,.32) 60%,transparent)}
-.bug{position:absolute;left:84%;top:76%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
-.bug::before{content:"";position:absolute;inset:-75%;border-radius:50%;background:radial-gradient(circle,rgba(255,216,144,.8),rgba(255,179,71,.28) 32%,transparent 66%);opacity:0;transition:opacity .25s}
-.bug svg{position:relative;width:100%;height:100%;overflow:visible}
-.bug .lamp{fill:#3b4a35;transition:fill .25s}
+.bug{position:absolute;left:84%;top:74%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.bug::before{content:"";position:absolute;inset:-45%;border-radius:50%;background:radial-gradient(circle,rgba(255,216,144,.8),rgba(255,179,71,.28) 32%,transparent 66%);opacity:0;transition:opacity .25s}
+.bug img{position:absolute;inset:0;width:100%;height:100%}
+.bug .on{opacity:0;transition:opacity .25s}
 .lit .bug::before{opacity:1}
-.lit .bug .lamp{fill:#ffe9ae}
+.lit .bug .on{opacity:1}
 .verdict{position:absolute;left:16px;top:14px;padding:8px 14px;border-radius:8px;background:rgba(7,17,15,.88);font:400 clamp(1.05rem,2.6vw,1.5rem)/1.2 var(--f-title);opacity:0;transition:opacity .2s}
 .verdict.show{opacity:1}
 .verdict.bad{background:var(--ember);color:#fff}
@@ -266,7 +266,7 @@ footer .ai{flex:1 1 340px;max-width:60ch}
         <div class="scene lit" id="scene">
           <img class="owl" src="../assets/lm-olhar-1200.webp" width="1200" height="675" alt="O Urutau, de olhos enormes e amarelos, vigia a mata escura" data-i18n-alt="demo.alt" loading="lazy">
           <div class="gaze" id="gaze" aria-hidden="true"></div>
-          <div class="bug" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6l9 15-9 13-9-13z" fill="#1d5c47"/><path d="M47 28v44H22L18 46z" fill="#1f7a5a"/><path d="M53 28v44h25l4-26z" fill="#1f7a5a"/><ellipse class="lamp" cx="50" cy="77" rx="14" ry="19"/></svg></div>
+          <div class="bug" aria-hidden="true"><img src="../assets/lm-besouro-apagado.webp" width="320" height="320" alt=""><img class="on" src="../assets/lm-besouro-aceso.webp" width="320" height="320" alt=""></div>
           <p class="verdict" id="verdict" role="status"></p>
         </div>
         <div class="panel">

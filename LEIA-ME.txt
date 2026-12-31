@@ -29,6 +29,8 @@ Página do Lumeeiro: onde colar o link da Steam
 Abra lumeeiro/index.html e procure  LINKS = {  (perto do fim, logo depois de <script>). Cole o endereço da página
 da Steam entre as aspas de  steam: ""  e salve. É o único lugar: todos os botões da página mudam sozinhos de
 "Em breve na Steam" (não clicável) para "Adicionar à lista de desejos".
+- Ícone do jogo: assets/lm-icone-64.png (aba do navegador), lm-icone-180.png (atalho no celular) e
+  lm-icone-192.webp (diário). Saem do projeto do jogo, com ferramentas/icone.py.
 - As imagens do jogo começam com lm- (na pasta assets). O trailer é assets/lm-trailer.mp4 e só baixa quando
   a pessoa aperta o botão.
 - A demonstração "Apague a lanterna" é feita só com a foto do Urutau e um pouco de código, no mesmo arquivo.
